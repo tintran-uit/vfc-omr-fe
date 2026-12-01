@@ -7,3 +7,14 @@
 .v-locale--is-ltr .v-field--variant-outlined .v-field__outline__end {
   border-radius: 0 $border-radius-root $border-radius-root 0;
 }
+
+/**
+ * Every form input uses the light gray fill (#f8f8f8) from the mobile design.
+ * All form fields (v-text-field, v-textarea, v-select, v-autocomplete,
+ * v-combobox, v-file-input, ...) render as `variant="outlined"`, so one rule
+ * covers the whole app. Value lives in the Vuetify theme (`colors.inputBg`)
+ * so the dark theme can use its own shade.
+ */
+.v-field.v-field--variant-outlined {
+  background-color: rgb(var(--v-theme-inputBg));
+}

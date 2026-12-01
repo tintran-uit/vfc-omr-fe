@@ -4,13 +4,17 @@ import { useI18n } from "vue-i18n";
 import CardHeader from "../shared/CardHeader.vue";
 import OverseerChurchPlantedChart from "@/components/charts/OverseerChurchPlantedChart.vue";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const props = withDefaults(
   defineProps<{
     data: any;
-    title?: string;
+    pastorName?: string;
+    regionName?: string;
   }>(),
-  {},
+  {
+    pastorName: "",
+    regionName: "",
+  },
 );
 
 const chartData = computed(() => {
@@ -19,16 +23,123 @@ const chartData = computed(() => {
   return [];
 });
 
-const chartTitle = computed(() => {
-  const fromApi = [props.title, props.data?.graph_title].find(
-    (value) => typeof value === "string" && value.trim(),
-  );
-  return fromApi?.trim() || t("chart.churchPlanted");
+const reportDate = computed(() => {
+  locale.value;
+  const date = new Date();
+  const month = new Intl.DateTimeFormat(locale.value, { month: "long" }).format(date);
+  return `${date.getDate()} ${month} ${date.getFullYear()}`;
+});
+
+const reportingPeriod = computed(() => {
+  const years = chartData.value
+    .map((row: { year?: number }) => Number(row?.year))
+    .filter((year: number) => Number.isFinite(year));
+  if (!years.length) return "";
+  return `${Math.min(...years)} - ${Math.max(...years)}`;
 });
 </script>
 
 <template>
-  <CardHeader :title="chartTitle">
+  <CardHeader :title="t('chart.churchPlantedLast10Years')">
+    <div class="planted-meta">
+      <div class="planted-meta__pastor">
+        <span class="planted-meta__label">{{ t("chart.forPastor") }}:</span>
+        {{ pastorName }}
+      </div>
+      <div class="planted-meta__region">
+        <span class="planted-meta__label">{{ t("chart.regionNation") }}:</span>
+        {{ regionName }}
+      </div>
+      <div class="planted-meta__date">
+        <span class="planted-meta__label">{{ t("chart.reportDate") }}:</span>
+        {{ reportDate }}
+      </div>
+      <div class="planted-meta__period">
+        <span class="planted-meta__label">{{ t("chart.reportingPeriod") }}:</span>
+        {{ reportingPeriod }}
+      </div>
+    </div>
+
+    <div class="planted-legend">
+      <span class="planted-legend__item">
+        <i class="planted-legend__swatch planted-legend__swatch--planted" />
+        {{ t("chart.churchesPlantedLegend") }}
+      </span>
+      <span class="planted-legend__item">
+        <i class="planted-legend__swatch planted-legend__swatch--closed" />
+        {{ t("chart.churchesClosed") }}
+      </span>
+      <span class="planted-legend__item">
+        <i class="planted-legend__swatch planted-legend__swatch--ytd" />
+        {{ t("chart.ytdYearToDate") }}
+      </span>
+    </div>
+
     <OverseerChurchPlantedChart :data="chartData" />
   </CardHeader>
 </template>
+
+<style scoped>
+.planted-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "pastor date"
+    "region period";
+  gap: 6px 32px;
+  padding: 14px 16px 4px;
+  color: #1c1c1e;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.planted-meta__label {
+  font-weight: 700;
+}
+
+.planted-meta__pastor { grid-area: pastor; }
+.planted-meta__region { grid-area: region; }
+.planted-meta__date { grid-area: date; }
+.planted-meta__period { grid-area: period; }
+
+.planted-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px 22px;
+  margin: 10px 16px 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e4e4e4;
+  color: #1c1c1e;
+  font-size: 14px;
+}
+
+.planted-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.planted-legend__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.planted-legend__swatch--planted { background: #43a047; }
+.planted-legend__swatch--closed { background: #bdbdbd; }
+.planted-legend__swatch--ytd { background: #aed581; }
+
+@media (max-width: 700px) {
+  .planted-meta {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "pastor"
+      "region"
+      "date"
+      "period";
+  }
+}
+</style>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import OverseerAttendanceChartWidget from "@/components/dashboard/OverseerAttendanceChartWidget.vue";
 import OverseerChurchPlantedChartWidget from "@/components/dashboard/OverseerChurchPlantedChartWidget.vue";
 import OverseerVisitChartWidget from "@/components/dashboard/OverseerVisitChartWidget.vue";
@@ -8,6 +9,16 @@ import OverseerUser from "@/components/dashboard/OverseerUser.vue";
 const props = defineProps<{
   dashboardData: any;
 }>();
+
+const plantedPastorName = computed(
+  () => props.dashboardData?.overseer_profile?.name || "",
+);
+
+const plantedRegionName = computed(() => {
+  const regions = props.dashboardData?.overseer_permissions?.allowedIds?.geographicalRegionIds;
+  if (!Array.isArray(regions)) return "";
+  return regions.map((item: { name?: string }) => item?.name).filter(Boolean).join(", ");
+});
 
 function graphPayload(key: string) {
   const candidates = [
@@ -37,7 +48,11 @@ function graphPayload(key: string) {
 
     <div class="d-flex flex-column ga-4 mt-4">
       <OverseerAttendanceChartWidget :data="graphPayload('attendance_graph')" />
-      <OverseerChurchPlantedChartWidget :data="graphPayload('church_planted_graph')" />
+      <OverseerChurchPlantedChartWidget
+        :data="graphPayload('church_planted_graph')"
+        :pastor-name="plantedPastorName"
+        :region-name="plantedRegionName"
+      />
       <OverseerVisitChartWidget :data="graphPayload('pastoral_visits_graph')" />
     </div>
   </div>

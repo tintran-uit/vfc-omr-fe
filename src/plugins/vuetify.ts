@@ -49,6 +49,8 @@ const light: ThemeDefinition = {
     darksecondary: "#7a7878",
     borderLight: "#e2e7ee",
     inputBorder: "#a1a1a5",
+    // Light gray fill used by every form input (matches the mobile app design).
+    inputBg: "#f8f8f8",
     containerBg: "#f2f4f7",
     background: "#f2f4f7",
     surface: "#fff",
@@ -109,6 +111,8 @@ const dark: ThemeDefinition = {
     lightText: "#7d7d7d",
     borderLight: "#292929",
     inputBorder: "#595959",
+    // Form input fill for dark mode: one step lighter than the dark surface.
+    inputBg: "#262626",
     containerBg: "#121212",
     surface: "#1e1e1e",
     background: "#1e1e1e",

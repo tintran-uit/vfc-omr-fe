@@ -7,7 +7,7 @@
 }
 .inputWithbg {
   .v-field--variant-outlined {
-    background-color: rgba(0, 0, 0, 0.025);
+    background-color: rgb(var(--v-theme-inputBg));
   }
 }
 

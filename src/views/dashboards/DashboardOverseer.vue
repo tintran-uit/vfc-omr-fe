@@ -118,6 +118,22 @@ function graphPayload(key: string) {
   return (indicators.value as Record<string, any>)?.[key] ?? {};
 }
 
+const plantedPastorName = computed(() => {
+  const user = authStore.user as Record<string, any> | null;
+  const prefix = String(user?.prefix ?? "").trim();
+  const name = String(authStore.fullName || user?.name || "").trim();
+  if (!prefix) return name;
+  if (name.toLowerCase().startsWith(prefix.toLowerCase())) return name;
+  return `${prefix} ${name}`.trim();
+});
+
+const plantedRegionName = computed(() => {
+  const regions = (dashboardData.value as any)?.overseer_permissions?.allowedIds
+    ?.geographicalRegionIds;
+  if (!Array.isArray(regions)) return "";
+  return regions.map((item: { name?: string }) => item?.name).filter(Boolean).join(", ");
+});
+
 const loadMyOverseers = async () => {
   try {
     myOverseersMeta.value = null;
@@ -235,7 +251,11 @@ onMounted(async () => {
 
   <div class="d-flex flex-column ga-4 mt-4">
     <OverseerAttendanceChartWidget :data="graphPayload('attendance_graph')" />
-    <OverseerChurchPlantedChartWidget :data="graphPayload('church_planted_graph')" />
+    <OverseerChurchPlantedChartWidget
+      :data="graphPayload('church_planted_graph')"
+      :pastor-name="plantedPastorName"
+      :region-name="plantedRegionName"
+    />
     <OverseerVisitChartWidget :data="graphPayload('pastoral_visits_graph')" />
   </div>
 

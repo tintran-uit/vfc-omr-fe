@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import * as d3 from "d3";
 import { ref, watch, nextTick, onMounted, onBeforeUnmount } from "vue";
-import { useTheme } from "vuetify";
 import { useI18n } from "vue-i18n";
 
 /* ================== SETUP ================== */
-const theme = useTheme();
 const { t, locale } = useI18n();
 
 const props = withDefaults(
@@ -15,9 +13,11 @@ const props = withDefaults(
   {},
 );
 
-const barColor = theme.current.value.colors.chartVisit || "#B5282E";
-const disabledColor = "#8e8e93";
-const gridColor = "#aaaaaa";
+const plantedColor = "#43a047";
+const ytdColor = "#aed581";
+const closedColor = "#bdbdbd";
+const gridColor = "#e0e0e0";
+const currentYear = new Date().getFullYear();
 
 const chartRef = ref<HTMLElement | null>(null);
 const tooltipRef = ref<HTMLElement | null>(null);
@@ -35,13 +35,17 @@ function updateBreakpoint() {
 const formatTooltipContent = (d: any) => {
   return `
     <div style="line-height: 1.5">
-      <div class="mb-1"><b>${t("chart.churchPlanted")}</b></div>
-      ${t("year")}: <strong>${d.year}</strong><br>
-      ${t("chart.churchPlanted")}: <b>${d.count}</b><br>
-      ${t("chart.disabled")}: <b>${d.disabled}</b>
+      <div class="mb-1"><b>${d.year}</b></div>
+      ${t("chart.churchesPlantedLegend")}: <b>${d.count}</b><br>
+      ${t("chart.churchesClosed")}: <b>${d.disabled}</b>
     </div>
   `;
 };
+
+function barFill(d: { year: number; count: number }) {
+  if (d.year === currentYear && d.count > 0) return ytdColor;
+  return plantedColor;
+}
 
 /* ================== DRAW ================== */
 const drawChart = () => {
@@ -65,8 +69,8 @@ const drawChart = () => {
     ? Math.max(data.length * MIN_BAR_WIDTH, wrapperWidth)
     : wrapperWidth;
 
-  const height = 360;
-  const margin = { top: 20, right: 20, bottom: 80, left: 60 };
+  const height = 460;
+  const margin = { top: 16, right: 16, bottom: 36, left: 78 };
   const width = contentWidth;
 
   d3.select(container).selectAll("svg").remove();
@@ -81,9 +85,12 @@ const drawChart = () => {
     .paddingInner(0.4)
     .paddingOuter(0.2);
 
+  const maxCount = d3.max(normalizedData, (d) => d.count) || 0;
+  const maxClosed = d3.max(normalizedData, (d) => d.disabled) || 0;
+  const peak = Math.max(maxCount, maxClosed, 1);
   const y = d3
     .scaleLinear()
-    .domain([0, d3.max(normalizedData, (d) => d.count + d.disabled) || 10])
+    .domain([-peak, peak])
     .nice()
     .range([height - margin.bottom, margin.top]);
 
@@ -99,8 +106,7 @@ const drawChart = () => {
     .attr("transform", `translate(${margin.left},0)`)
     .call(yAxisGrid)
     .selectAll("line")
-    .attr("stroke", gridColor)
-    .attr("stroke-opacity", 0.3);
+    .attr("stroke", gridColor);
 
   const moveTooltip = (event: MouseEvent) => {
     const containerEl = chartRef.value!;
@@ -124,37 +130,72 @@ const drawChart = () => {
     .style("cursor", "pointer")
     .on("mouseover", function (_event, d) {
       const group = d3.select(this);
-      group.select("rect.count").attr("fill", d3.color(barColor)!.darker(0.8).toString());
-      group.select("rect.disabled").attr("fill", d3.color(disabledColor)!.darker(0.8).toString());
+      const planted = barFill(d);
+      group.select("rect.count").attr("fill", d3.color(planted)!.darker(0.6).toString());
+      group.select("rect.disabled").attr("fill", d3.color(closedColor)!.darker(0.6).toString());
       tooltip.style("opacity", 1).html(formatTooltipContent(d));
     })
     .on("mousemove", function (event) {
       moveTooltip(event);
     })
-    .on("mouseout", function () {
+    .on("mouseout", function (_event, d) {
       const group = d3.select(this);
-      group.select("rect.count").attr("fill", barColor);
-      group.select("rect.disabled").attr("fill", disabledColor);
+      group.select("rect.count").attr("fill", barFill(d));
+      group.select("rect.disabled").attr("fill", closedColor);
       tooltip.style("opacity", 0);
     });
 
   bars
+    .filter((d) => d.count > 0)
     .append("rect")
     .attr("class", "count")
     .attr("x", (d) => x(d.xKey)!)
     .attr("y", (d) => y(d.count))
     .attr("width", x.bandwidth())
     .attr("height", (d) => y(0) - y(d.count))
-    .attr("fill", barColor);
+    .attr("fill", (d) => barFill(d));
 
   bars
+    .filter((d) => d.disabled > 0)
     .append("rect")
     .attr("class", "disabled")
     .attr("x", (d) => x(d.xKey)!)
-    .attr("y", (d) => y(d.count + d.disabled))
+    .attr("y", () => y(0))
     .attr("width", x.bandwidth())
-    .attr("height", (d) => y(d.count) - y(d.count + d.disabled))
-    .attr("fill", disabledColor);
+    .attr("height", (d) => y(-d.disabled) - y(0))
+    .attr("fill", closedColor);
+
+  bars
+    .filter((d) => d.count > 0)
+    .append("text")
+    .attr("class", "bar-value")
+    .attr("x", (d) => x(d.xKey)! + x.bandwidth() / 2)
+    .attr("y", (d) => {
+      const barHeight = y(0) - y(d.count);
+      return barHeight >= 16 ? y(d.count) + barHeight / 2 : y(d.count) - 8;
+    })
+    .attr("text-anchor", "middle")
+    .attr("dominant-baseline", "middle")
+    .style("font-size", "11px")
+    .style("font-weight", "600")
+    .style("fill", "#1c1c1e")
+    .text((d) => d.count);
+
+  bars
+    .filter((d) => d.disabled > 0)
+    .append("text")
+    .attr("class", "bar-value")
+    .attr("x", (d) => x(d.xKey)! + x.bandwidth() / 2)
+    .attr("y", (d) => {
+      const barHeight = y(-d.disabled) - y(0);
+      return barHeight >= 16 ? y(0) + barHeight / 2 : y(-d.disabled) + 12;
+    })
+    .attr("text-anchor", "middle")
+    .attr("dominant-baseline", "middle")
+    .style("font-size", "11px")
+    .style("font-weight", "600")
+    .style("fill", "#1c1c1e")
+    .text((d) => `-${d.disabled}`);
 
   /* ===== X AXIS (KHÔNG rotate) ===== */
   const xAxis = d3
@@ -171,20 +212,37 @@ const drawChart = () => {
     .attr("transform", `translate(0,${height - margin.bottom})`)
     .call(xAxis);
 
-  xAxisGroup.selectAll("text").style("text-anchor", "middle").style("font-size", "12px");
+  xAxisGroup.selectAll("text").style("text-anchor", "middle").style("font-size", "11px");
 
-  /* ===== X LABEL ===== */
   svg
-    .append("text")
-    .attr("x", width / 2)
-    .attr("y", height - margin.bottom + 50)
-    .attr("text-anchor", "middle")
-    .style("font-size", "12px")
-    .style("fill", "#2B6893")
-    .text(t("chart.years"));
+    .append("line")
+    .attr("x1", margin.left)
+    .attr("x2", width - margin.right)
+    .attr("y1", y(0))
+    .attr("y2", y(0))
+    .attr("stroke", "#9aa0a6");
+
+  const [yMin, yMax] = y.domain();
+  const axisTitle = (label: string, from: number, to: number) => {
+    svg!
+      .append("text")
+      .attr("transform", `translate(16, ${(y(from) + y(to)) / 2}) rotate(-90)`)
+      .attr("text-anchor", "middle")
+      .attr("dominant-baseline", "middle")
+      .style("font-size", "12px")
+      .style("fill", "#666")
+      .text(label);
+  };
+  axisTitle(t("chart.numberOfChurchesPlanted"), 0, yMax);
+  axisTitle(t("chart.numberOfChurchesClosed"), yMin, 0);
 
   /* ===== Y AXIS ===== */
-  svg.append("g").attr("transform", `translate(${margin.left},0)`).call(d3.axisLeft(y).ticks(5));
+  svg
+    .append("g")
+    .attr("transform", `translate(${margin.left},0)`)
+    .call(d3.axisLeft(y).ticks(6).tickFormat((value) => `${Number(value)}`))
+    .selectAll("text")
+    .style("font-size", "11px");
 };
 
 /* ================== LIFE ================== */
@@ -221,7 +279,7 @@ watch(locale, () => nextTick(drawChart));
     <div class="chart-scroll-wrapper">
       <div
         ref="chartRef"
-        style="height: 360px; position: relative"
+        style="height: 460px; position: relative"
       >
         <div
           ref="tooltipRef"

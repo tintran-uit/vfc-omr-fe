@@ -36,6 +36,12 @@ function namesOf(items?: { name?: string }[]) {
   return items?.map((item) => item?.name).filter(Boolean).join(', ') ?? '';
 }
 
+function roleLabel(user: Record<string, any> | null, roleName: string) {
+  if (!authStore.isRolePastorLeader) return roleName;
+  const title = String(user?.title ?? '').trim();
+  return title || roleName;
+}
+
 function joinMeta(parts: Array<string | undefined | null>) {
   return parts.map((part) => String(part ?? '').trim()).filter(Boolean).join(' · ');
 }
@@ -68,11 +74,11 @@ async function loadProfileMeta() {
       return;
     }
   } catch {
-    profileMeta.value = roleName;
+    profileMeta.value = roleLabel(user, roleName);
     return;
   }
 
-  profileMeta.value = roleName;
+  profileMeta.value = roleLabel(user, roleName);
 }
 
 watch(() => authStore.user?.id, () => {
