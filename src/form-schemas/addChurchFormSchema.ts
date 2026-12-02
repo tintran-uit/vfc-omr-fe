@@ -80,6 +80,7 @@ export const createFormSchema = () => ({
         {
             label: 'church.labelGeographicalRegion',
             name: 'geographical_region_id',
+            description: 'church.infoGeographicalRegion',
             rules: ['required'],
             type: 'GeographicalRegionSelectInput'
         },

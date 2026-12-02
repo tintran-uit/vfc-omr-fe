@@ -4,7 +4,7 @@ import { flatten } from '@/utils/objectUtil';
 
 export const useGeographicalRegionStore = defineStore('geographicalRegion', {
   state: () => ({
-    options: [] as Array<{ title: string; value: string }>,
+    options: [] as Array<{ id: number; name: string; level: number }>,
     loading: false,
     loaded: false,
   }),
@@ -17,7 +17,9 @@ export const useGeographicalRegionStore = defineStore('geographicalRegion', {
 
         const options = flatten(items, (node, level) => ({
           id: node.id,
-          name: "-".repeat(level) + " " + node.name
+          name: "_".repeat(level) + " " + node.name,
+          // 1-based depth of the region in the tree; used to colour the options.
+          level: Number(node.level ?? level + 1),
         }));
         
         this.options = options

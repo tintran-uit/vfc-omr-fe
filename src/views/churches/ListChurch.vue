@@ -9,6 +9,8 @@ import tableSchema from '@/table-schemas/churchTableSchema.ts';
 import { tableOptionsToParams } from '@/helpers/dataTableHelper.ts';
 import { useAuthStore } from '@/stores/authStore';
 import { hasChurchMapLocation } from '@/helpers/churchCoordinates';
+import ImagePreview from '@/components/ui/ImagePreview.vue';
+import churchThumbPlaceholder from '@/assets/images/church/church-thumb-placeholder.jpg';
 
 const authStore = useAuthStore();
 const router = useRouter()
@@ -62,6 +64,16 @@ const onSearch = () => {
   fetchData(buildOptions())
 }
 
+const attributeInfoOpen = ref(false)
+
+/** Legend of the church attribute chips shown in the list. */
+const attributeKey = [
+  { label: 'church.mother', description: 'church.attributeKeyMother', color: 'success' },
+  { label: 'church.firstMsc', description: 'church.attributeKeyFirstMsc', color: 'warning' },
+  { label: 'church.msc', description: 'church.attributeKeyMsc', color: 'warning' },
+  { label: 'church.onMap', description: 'church.attributeKeyOnMap', color: 'primary' },
+]
+
 const buildOptions = () => {
   return {
     page: page.value,
@@ -104,6 +116,20 @@ const buildOptions = () => {
       </v-menu>
     </template>
 
+    <template #toolbar>
+      <div class="d-flex justify-end align-center mb-3">
+        <v-btn
+          variant="text"
+          size="small"
+          class="text-none"
+          prepend-icon="$informationOutline"
+          @click="attributeInfoOpen = true"
+        >
+          {{ $t('church.viewAttributeInfo') }}
+        </v-btn>
+      </div>
+    </template>
+
     <DynamicTableDefault
       v-model:page="page"
       v-model:items-per-page="itemsPerPage"
@@ -120,30 +146,39 @@ const buildOptions = () => {
       @action:disable="onDisable"
       @update:options="onUpdateOptions"
     >
+    <template v-slot:[`item.pic`]="{ item }">
+      <ImagePreview
+        :src="item?.photo_url || churchThumbPlaceholder"
+        :fallback="churchThumbPlaceholder"
+        variant="cover"
+        class="church-pic"
+      />
+    </template>
+
     <template v-slot:[`item.attributes`]="{ item }">
-      <div class="text-end text-no-wrap">
+      <div class="d-flex justify-end">
         <v-chip
           v-if="item?.is_mother_church"
           color="success"
           :text="$t('church.mother')"
-          class="mr-2"
-          size="small"
+          class="mr-1"
+          size="x-small"
           label
         ></v-chip>
         <v-chip
           v-if="item?.is_msc"
           color="warning"
           :text="$t('church.msc')"
-          class="mr-2"
-          size="small"
+          class="mr-1"
+          size="x-small"
           label
         ></v-chip>
         <v-chip
           v-if="hasChurchMapLocation(item)"
           color="primary"
           :text="$t('church.onMap')"
-          class="mr-2"
-          size="small"
+          class="mr-1"
+          size="x-small"
           label
         ></v-chip>
       </div>
@@ -158,6 +193,50 @@ const buildOptions = () => {
       </router-link>
     </template>
     </DynamicTableDefault>
+
+    <v-dialog
+      v-model="attributeInfoOpen"
+      max-width="560"
+    >
+      <v-card rounded="lg">
+        <div class="px-5 pt-4 pb-3 text-h6 font-weight-bold">
+          {{ $t('church.attributeKeyTitle') }}
+        </div>
+        <v-divider />
+
+        <div class="px-5 py-4 d-flex flex-column ga-4">
+          <div
+            v-for="item in attributeKey"
+            :key="item.label"
+            class="d-flex align-start ga-4"
+          >
+            <div style="width: 112px; flex: 0 0 112px">
+              <v-chip
+                :color="item.color"
+                variant="tonal"
+                size="small"
+                label
+              >
+                {{ $t(item.label) }}
+              </v-chip>
+            </div>
+            <span class="text-body-2">
+              {{ $t(item.description) }}
+            </span>
+          </div>
+        </div>
+
+        <v-divider />
+        <v-card-actions class="justify-center py-2">
+          <v-btn
+            variant="text"
+            @click="attributeInfoOpen = false"
+          >
+            {{ $t('close') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </TablePageShell>
 </template>
 

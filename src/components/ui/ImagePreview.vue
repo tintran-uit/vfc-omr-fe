@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useImagePreviewStore } from '@/stores/imagePreviewStore'
 
 defineOptions({ inheritAttrs: false })
@@ -12,6 +12,8 @@ const props = withDefaults(
     aspectRatio?: number
     preview?: boolean
     onEdit?: () => void
+    /** Shown when `src` cannot be loaded (file missing / broken URL). */
+    fallback?: string
   }>(),
   {
     variant: 'square',
@@ -23,9 +25,28 @@ const store = useImagePreviewStore()
 
 const cover = computed(() => props.variant !== 'avatar')
 
+/** True once the browser failed to load `src`. */
+const failed = ref(false)
+
+const resolvedSrc = computed(() =>
+  failed.value && props.fallback ? props.fallback : props.src
+)
+
+watch(
+  () => props.src,
+  () => {
+    failed.value = false
+  }
+)
+
+function onImageError() {
+  // Only swap once, so a broken fallback cannot loop forever.
+  if (props.fallback && !failed.value) failed.value = true
+}
+
 function handleClick() {
   if (!props.preview) return
-  store.show(props.src, props.onEdit)
+  store.show(resolvedSrc.value, props.onEdit)
 }
 </script>
 
@@ -37,11 +58,12 @@ function handleClick() {
             @click="handleClick"
         >
             <v-img
-                :src="src"
+                :src="resolvedSrc"
                 :aspect-ratio="aspectRatio"
                 :cover="cover"
                 class="image-preview"
                 :class="variant"
+                @error="onImageError"
             />
 
             <!-- Overlay -->

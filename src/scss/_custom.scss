@@ -594,6 +594,31 @@ input[type="number"] {
   width: 168px;
 }
 
+/* Church list thumbnail — reuses the church info ImagePreview component.
+   Must stay global: the component root is `v-hover`, so scoped styles from the
+   page are not applied to it and the wrapper would collapse to 0 width. */
+.church-pic {
+  width: 84px;
+  /* Fixed height: a wide cover photo is cropped on the sides instead of
+     shrinking the thumbnail to a sliver. */
+  height: 48px;
+  vertical-align: middle;
+  border-radius: 4px;
+
+  .v-img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+}
+
+/* The preview overlay icon is 28px by default — smaller for a table thumbnail. */
+.church-pic .avatar__overlay .v-icon {
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+}
+
 .church-detail-widget__picture-editor {
   display: none;
 }

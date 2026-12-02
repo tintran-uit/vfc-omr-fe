@@ -93,29 +93,29 @@ const onSearch = () => {
       @update:options="onUpdateOptions"
     >
       <template v-slot:[`item.attributes`]="{ item }">
-        <div class="text-end text-no-wrap">
+        <div class="d-flex justify-end">
           <v-chip
             v-if="item?.is_msc"
             color="warning"
             :text="$t('church.msc')"
-            class="mr-2"
-            size="small"
+            class="mr-1"
+            size="x-small"
             label
           ></v-chip>
           <v-chip
             v-if="item?.is_mother_church"
             color="success"
             :text="$t('church.mother')"
-            class="mr-2"
-            size="small"
+            class="mr-1"
+            size="x-small"
             label
           ></v-chip>
           <v-chip
             v-if="hasChurchMapLocation(item)"
             color="primary"
             :text="$t('church.onMap')"
-            class="mr-2"
-            size="small"
+            class="mr-1"
+            size="x-small"
             label
           ></v-chip>
         </div>

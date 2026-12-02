@@ -19,8 +19,12 @@ export function resolvePageTitle(route: RouteLocationNormalized): string {
   return translated === titleKey ? "" : translated;
 }
 
-/** Set `document.title` to "<Page Title> | VFC OMR" (or just "VFC OMR" when no title is set). */
+/** Set `document.title` to "<Page Title> | VFC OMR" (or just "VFC OMR" when no title is given). */
+export function setDocumentTitle(pageTitle: string): void {
+  document.title = pageTitle ? `${pageTitle} | ${APP_NAME}` : APP_NAME;
+}
+
+/** Set `document.title` from the current route's `meta.title` key. */
 export function applyDocumentTitle(route: RouteLocationNormalized): void {
-  const title = resolvePageTitle(route);
-  document.title = title ? `${title} | ${APP_NAME}` : APP_NAME;
+  setDocumentTitle(resolvePageTitle(route));
 }

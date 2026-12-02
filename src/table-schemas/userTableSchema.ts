@@ -1,9 +1,10 @@
 export default {
   headers: [
     { key: 'id', title: 'id', sortable: true },
-    { key: 'avatar', title: 'user.avatar', sortable: false },
-    { key: 'title', title: 'user.churchRole', sortable: false },
+    { key: 'avatar', title: 'pic', sortable: false },
     { key: 'name', title: 'user.labelName', sortable: true },
+    { key: 'title', title: 'user.churchRole', sortable: false },
+    { key: 'pastor_of', title: 'user.church', sortable: true },
     { key: 'country_name', title: 'user.labelCountry', sortable: true },
     // { key: 'city_name', title: 'user.labelCity', sortable: true },
     { key: 'role_name', title: 'user.omrRole', sortable: true },

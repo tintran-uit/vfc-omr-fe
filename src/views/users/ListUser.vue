@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watchEffect } from 'vue';
 import { useRouter } from 'vue-router'
 import {userService} from '@/services/userService.ts';
 import DynamicTableDefault from "@/components/tables/DynamicTableDefault.vue";
@@ -12,6 +12,7 @@ import Avatar from '@/components/ui/Avatar.vue'
 import defaultAvatar from '@/assets/images/users/avatar-default.svg';
 import { useDialogStore } from '@/stores/dialogStore';
 import { useI18n } from 'vue-i18n';
+import { setDocumentTitle } from '@/utils/pageTitle';
 
 const dialogStore = useDialogStore()
 const { t } = useI18n()
@@ -26,6 +27,16 @@ const sortBy = ref([
   { key: 'id', order: 'desc' }
 ])
 const authStore = useAuthStore();
+
+// Pastors / leaders see their own people list, overseers and admins keep the generic title.
+const pageTitleKey = computed(() =>
+  authStore.isRolePastorLeader ? 'user.listTitlePastorLeader' : 'user.listTitle'
+)
+const pageTitle = computed(() => t(pageTitleKey.value))
+
+// The route meta title is static, so keep the tab title in sync with the role-aware one.
+watchEffect(() => setDocumentTitle(pageTitle.value))
+
 const actions = computed(() => {
   const actions = [];
 
@@ -95,7 +106,7 @@ const onSearch = () => {
 </script>
 
 <template>
-  <TablePageShell title-key="user.listTitle">
+  <TablePageShell :title="pageTitle">
     <template #header-right>
       <TableSearchBox
         v-model:searches="searches"
@@ -155,7 +166,7 @@ const onSearch = () => {
     <template v-slot:[`item.avatar`]="{ item }">
       <Avatar
         :src="item?.photo_url || defaultAvatar"
-        :size="50"
+        :size="40"
       />
     </template>
   </DynamicTableDefault>

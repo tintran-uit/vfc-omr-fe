@@ -6,6 +6,7 @@ import DataTable from '@/components/tables/DataTable.vue';
 import tableSchema from '@/table-schemas/geographicalRegionTableSchema';
 import TablePageShell from "@/components/shared/TablePageShell.vue";
 import TableSearchBox from "@/components/tables/TableSearchBox.vue";
+import { geographicalRegionLevelColor } from '@/constants/geographicalRegionConstant';
 
 defineOptions({ name: "GeographicalRegionsList" });
 
@@ -40,6 +41,11 @@ onMounted(() => {
 const onSearch = () => {
   page.value = 1
 }
+
+/** Each level of the region tree keeps its own colour (see geographicalRegionConstant). */
+function levelColor(level: number) {
+  return geographicalRegionLevelColor(level)
+}
 </script>
 
 <template>
@@ -71,17 +77,26 @@ const onSearch = () => {
       @action:edit="onEdit"
     >
       <template v-slot:[`item.name`]="{ item }">
-        <span class="text-medium-emphasis">
-          {{ item.namePath.slice(0, -1).join(' > ') }}
-        </span>
+        <template
+          v-for="(segment, index) in item.namePath"
+          :key="`${index}-${segment}`"
+        >
+          <span
+            v-if="index > 0"
+            class="text-grey"
+          >
+            &nbsp;>&nbsp;
+          </span>
 
-        <span v-if="item.namePath.length > 1" class="text-grey">
-          &nbsp;>&nbsp;
-        </span>
-
-        <span>
-          {{ item.namePath[item.namePath.length - 1] }}
-        </span>
+          <span
+            :style="{
+              color: levelColor(index + 1),
+              opacity: index < item.namePath.length - 1 ? 0.75 : 1,
+            }"
+          >
+            {{ segment }}
+          </span>
+        </template>
       </template>
     </DataTable>
   </TablePageShell>

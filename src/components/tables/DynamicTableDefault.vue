@@ -112,8 +112,10 @@ const actionsColWidth = computed(() => {
 
 const getColWidthPx = (key: string) => {
   if (key === 'id') return '72px'
+  if (key === 'avatar') return '72px'
+  if (key === 'pic') return '112px'
   if (key === 'actions') return actionsColWidth.value
-  if (key === 'attributes') return '240px'
+  if (key === 'attributes') return '168px'
   if (key === 'country_name') return '104px'
   if (key === 'city') return '136px'
   if (key === 'pastor_name') return '168px'
@@ -137,7 +139,7 @@ const formatCellText = (value: unknown) => {
   return String(value)
 }
 
-const isPlainCell = (key: string) => !['actions', 'attributes', 'avatar'].includes(key)
+const isPlainCell = (key: string) => !['actions', 'attributes', 'avatar', 'pic'].includes(key)
 
 const shouldAlwaysTooltip = (key: string) => ['name', 'full_name', 'question_header'].includes(key)
 
@@ -345,7 +347,7 @@ onMounted(() => {
               </template>
               <template v-else>
                 <span
-                  class="me-2 cursor-pointer"
+                  class="me-2"
                 >
                 {{ $t(column.title) }}
               </span>
@@ -516,6 +518,20 @@ onMounted(() => {
   white-space: nowrap;
 }
 
+/* avatar column: just wide enough for the small photo */
+.dt-col--avatar {
+  width: 72px;
+  max-width: 72px;
+  overflow: hidden;
+}
+
+/* church picture column: thumbnail + hover zoom icon */
+.dt-col--pic {
+  width: 112px;
+  max-width: 112px;
+  overflow: hidden;
+}
+
 .dt-col--actions {
   white-space: nowrap;
   padding: 2px 8px !important;
@@ -523,8 +539,10 @@ onMounted(() => {
 
 /* compact columns — leave remaining width to name */
 .dt-col--attributes {
-  width: 240px;
-  max-width: 240px;
+  width: 168px;
+  max-width: 168px;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .dt-col--country_name {

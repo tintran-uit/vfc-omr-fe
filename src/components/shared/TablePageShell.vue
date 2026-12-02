@@ -60,6 +60,8 @@ const resolvedTitle = computed(() => {
       </v-col>
     </v-row>
 
+    <slot name="toolbar" />
+
     <component
       :is="withCard ? 'v-card' : 'div'"
       :variant="withCard ? 'outlined' : undefined"
