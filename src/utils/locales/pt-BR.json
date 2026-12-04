@@ -148,7 +148,8 @@
     }
   },
   "itemsPerPage": "Itens por página",
-  "pageText": "Exibindo {from}-{to} de {total}",
+  "pageText": "{from}-{to} de {total}",
+  "rowsPerPage": "Linhas por página",
   "backToList": "Voltar à lista",
   "login": {
     "title": "Entrar",
@@ -491,6 +492,7 @@
     "needsVisit": "<b>Needs a Visit!</b>",
     "visitedBy": "<b>Visited {date} by {name}</b>",
     "dataEntryStatus": "Data Entry Status",
+    "reportingStatus": "Status do relatório",
     "upToDateGoodWork": "Up to date, good work!",
     "late": "Late",
     "myChurches": "My Churches",
@@ -763,6 +765,7 @@
     "weeksForYear": "Semanas do ano",
     "count": "Contagem",
     "pastoralVisitsGraph": "Visitas Pastorais nos Últimos 12 Meses",
+    "churchVisitsChart": "Gráfico de visitas às igrejas",
     "disabled": "Desativadas",
     "churchNames": "Igrejas"
   },

@@ -44,19 +44,19 @@ const reportingPeriod = computed(() => {
     <div class="planted-meta">
       <div class="planted-meta__pastor">
         <span class="planted-meta__label">{{ t("chart.forPastor") }}:</span>
-        {{ pastorName }}
+        <span class="planted-meta__value">{{ pastorName }}</span>
       </div>
       <div class="planted-meta__region">
         <span class="planted-meta__label">{{ t("chart.regionNation") }}:</span>
-        {{ regionName }}
+        <span class="planted-meta__value">{{ regionName }}</span>
       </div>
       <div class="planted-meta__date">
         <span class="planted-meta__label">{{ t("chart.reportDate") }}:</span>
-        {{ reportDate }}
+        <span class="planted-meta__value">{{ reportDate }}</span>
       </div>
       <div class="planted-meta__period">
         <span class="planted-meta__label">{{ t("chart.reportingPeriod") }}:</span>
-        {{ reportingPeriod }}
+        <span class="planted-meta__value">{{ reportingPeriod }}</span>
       </div>
     </div>
 
@@ -94,7 +94,13 @@ const reportingPeriod = computed(() => {
 }
 
 .planted-meta__label {
+  font-weight: 400;
+}
+
+.planted-meta__value {
   font-weight: 700;
+  /* Vue condenses the newline between the two spans away, so add the gap here. */
+  margin-inline-start: 4px;
 }
 
 .planted-meta__pastor { grid-area: pastor; }
@@ -108,9 +114,8 @@ const reportingPeriod = computed(() => {
   justify-content: flex-end;
   align-items: center;
   gap: 8px 22px;
-  margin: 10px 16px 0;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #e4e4e4;
+  /* more top spacing so the legend is clearly separated from the info block */
+  margin: 18px 16px 0;
   color: #1c1c1e;
   font-size: 14px;
 }

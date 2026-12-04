@@ -142,7 +142,8 @@
     }
   },
   "itemsPerPage": "每页项目数",
-  "pageText": "显示第 {from}-{to} 项，共 {total} 项",
+  "pageText": "{from}-{to}，共 {total} 项",
+  "rowsPerPage": "每页行数",
   "backToList": "返回列表",
   "login": {
     "title": "在此登录",
@@ -485,6 +486,7 @@
     "needsVisit": "<b>Needs a Visit!</b>",
     "visitedBy": "<b>Visited {date} by {name}</b>",
     "dataEntryStatus": "Data Entry Status",
+    "reportingStatus": "报告状态",
     "upToDateGoodWork": "Up to date, good work!",
     "late": "Late",
     "myChurches": "My Churches",
@@ -757,6 +759,7 @@
     "weeksForYear": "年度周数",
     "count": "数量",
     "pastoralVisitsGraph": "过去12个月的牧养探访",
+    "churchVisitsChart": "教会探访图表",
     "disabled": "已停用",
     "churchNames": "教会"
   },

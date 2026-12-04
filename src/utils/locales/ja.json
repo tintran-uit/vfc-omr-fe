@@ -142,7 +142,8 @@
     }
   },
   "itemsPerPage": "ページあたりの件数",
-  "pageText": "{total} 件中 {from}〜{to} 件を表示",
+  "pageText": "{from}〜{to} / {total} 件",
+  "rowsPerPage": "1ページあたりの行数",
   "backToList": "一覧へ戻る",
   "login": {
     "title": "ログイン",
@@ -485,6 +486,7 @@
     "needsVisit": "<b>Needs a Visit!</b>",
     "visitedBy": "<b>Visited {date} by {name}</b>",
     "dataEntryStatus": "Data Entry Status",
+    "reportingStatus": "報告状況",
     "upToDateGoodWork": "Up to date, good work!",
     "late": "Late",
     "myChurches": "My Churches",
@@ -757,6 +759,7 @@
     "weeksForYear": "年間の週",
     "count": "件数",
     "pastoralVisitsGraph": "過去12か月間の牧会訪問",
+    "churchVisitsChart": "教会訪問グラフ",
     "disabled": "無効",
     "churchNames": "教会"
   },

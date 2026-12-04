@@ -153,6 +153,26 @@ const drawChart = () => {
       tooltip.style("opacity", 0);
     });
 
+  /* ===== VALUE LABELS INSIDE THE TOP OF EACH BAR ===== */
+  svg
+    .selectAll("text.bar-value")
+    .data(normalizedData)
+    .join("text")
+    .attr("class", "bar-value")
+    .attr("x", (d) => x(d.xKey)! + x.bandwidth() / 2)
+    .attr("y", (d) => {
+      const barHeight = y(0) - y(d.visits);
+      // inside the bar near the top edge; tiny bars keep the label above them
+      return barHeight >= 18 ? y(d.visits) + 13 : y(d.visits) - 6;
+    })
+    .attr("text-anchor", "middle")
+    .attr("dominant-baseline", "middle")
+    .style("font-size", "11px")
+    .style("font-weight", "600")
+    .style("fill", (d) => (y(0) - y(d.visits) >= 18 ? "#ffffff" : "#1c1c1e"))
+    .style("pointer-events", "none")
+    .text((d) => (d.visits > 0 ? d.visits : ""));
+
   /* ===== X AXIS ===== */
   const tickEvery = 5;
 

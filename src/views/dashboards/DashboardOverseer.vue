@@ -256,7 +256,11 @@ onMounted(async () => {
       :pastor-name="plantedPastorName"
       :region-name="plantedRegionName"
     />
-    <OverseerVisitChartWidget :data="graphPayload('pastoral_visits_graph')" />
+    <OverseerVisitChartWidget
+      :data="graphPayload('pastoral_visits_graph')"
+      :pastor-name="plantedPastorName"
+      :region-name="plantedRegionName"
+    />
   </div>
 
   <section

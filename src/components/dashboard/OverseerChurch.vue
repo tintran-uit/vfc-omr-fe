@@ -37,7 +37,8 @@ const fetchData = async function (options: Record<string, unknown> = {}) {
   if (seq !== fetchSeq) return;
 
   items.value = data.items;
-  totalItems.value = data.total_pages;
+  // `total` is the row count — `total_pages` is the page count and breaks pagination.
+  totalItems.value = data.total;
 };
 
 const onUpdateOptions = (options: Record<string, unknown>) => {
@@ -77,6 +78,15 @@ const onSearch = async (payload: Array<{ key: string; value: unknown }> = []) =>
       :items="items"
       @update:options="onUpdateOptions"
     >
+      <template v-slot:[`item.name`]="{ item }">
+        <router-link
+          class="dt-cell-link"
+          :to="{ name: 'ChurchDetail', params: { id: item.id } }"
+        >
+          {{ item.name }}
+        </router-link>
+      </template>
+
       <template v-slot:item.data_entry_status="{ item }">
         <v-tooltip
           v-if="item.data_entry_status"

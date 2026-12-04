@@ -53,7 +53,11 @@ function graphPayload(key: string) {
         :pastor-name="plantedPastorName"
         :region-name="plantedRegionName"
       />
-      <OverseerVisitChartWidget :data="graphPayload('pastoral_visits_graph')" />
+      <OverseerVisitChartWidget
+        :data="graphPayload('pastoral_visits_graph')"
+        :pastor-name="plantedPastorName"
+        :region-name="plantedRegionName"
+      />
     </div>
   </div>
 </template>

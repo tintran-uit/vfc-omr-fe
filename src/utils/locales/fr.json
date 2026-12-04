@@ -148,7 +148,8 @@
     }
   },
   "itemsPerPage": "Éléments par page",
-  "pageText": "Affichage de {from} à {to} sur {total}",
+  "pageText": "{from}-{to} sur {total}",
+  "rowsPerPage": "Lignes par page",
   "localGivingCurrency": "Offrandes locales {currency}",
   "mfpGivingCurrency": "Offrandes MFP {currency}",
   "numberChurchesInRegionAndSubRegions": "Nb. d’églises dans cette région et ses sous-régions",
@@ -455,6 +456,7 @@
     "labelSensitiveNation": "Dans une nation sensible",
     "sensitiveNation": "Nation sensible ?",
     "dataEntryStatus": "Statut de saisie des données",
+    "reportingStatus": "Statut du rapport",
     "late": "En retard",
     "myChurches": "Mes églises",
     "overview": "Aperçu",
@@ -766,6 +768,7 @@
     "weeksForYear": "Semaines de l'année",
     "count": "Nombre",
     "pastoralVisitsGraph": "Visites pastorales au cours des 12 derniers mois",
+    "churchVisitsChart": "Graphique des visites d’églises",
     "disabled": "Désactivées",
     "churchNames": "Églises"
   },

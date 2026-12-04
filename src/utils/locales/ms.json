@@ -142,7 +142,8 @@
     }
   },
   "itemsPerPage": "Item setiap halaman",
-  "pageText": "Menunjukkan {from}-{to} daripada {total}",
+  "pageText": "{from}-{to} daripada {total}",
+  "rowsPerPage": "Baris setiap halaman",
   "backToList": "Kembali ke Senarai",
   "login": {
     "title": "Log masuk di sini",
@@ -485,6 +486,7 @@
     "needsVisit": "<b>Needs a Visit!</b>",
     "visitedBy": "<b>Visited {date} by {name}</b>",
     "dataEntryStatus": "Data Entry Status",
+    "reportingStatus": "Status Laporan",
     "upToDateGoodWork": "Up to date, good work!",
     "late": "Late",
     "myChurches": "My Churches",
@@ -757,6 +759,7 @@
     "weeksForYear": "Minggu bagi tahun",
     "count": "Bilangan",
     "pastoralVisitsGraph": "Lawatan Pastoral dalam 12 Bulan Terakhir",
+    "churchVisitsChart": "Carta Kunjungan Gereja",
     "disabled": "Dinyahaktifkan",
     "churchNames": "Gereja"
   },

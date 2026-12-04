@@ -12,12 +12,17 @@ const props = withDefaults(
     aspectRatio?: number
     preview?: boolean
     onEdit?: () => void
-    /** Shown when `src` cannot be loaded (file missing / broken URL). */
-    fallback?: string
+    /**
+     * When the image fails to load (missing file / broken URL), render a plain
+     * gray block instead of the broken image — so "no image yet" and
+     * "image is broken" stay visually distinguishable.
+     */
+    hideOnError?: boolean
   }>(),
   {
     variant: 'square',
     preview: true,
+    hideOnError: false,
   }
 )
 
@@ -28,9 +33,7 @@ const cover = computed(() => props.variant !== 'avatar')
 /** True once the browser failed to load `src`. */
 const failed = ref(false)
 
-const resolvedSrc = computed(() =>
-  failed.value && props.fallback ? props.fallback : props.src
-)
+const showErrorBlock = computed(() => failed.value && props.hideOnError)
 
 watch(
   () => props.src,
@@ -40,13 +43,12 @@ watch(
 )
 
 function onImageError() {
-  // Only swap once, so a broken fallback cannot loop forever.
-  if (props.fallback && !failed.value) failed.value = true
+  if (props.hideOnError) failed.value = true
 }
 
 function handleClick() {
-  if (!props.preview) return
-  store.show(resolvedSrc.value, props.onEdit)
+  if (!props.preview || showErrorBlock.value) return
+  store.show(props.src, props.onEdit)
 }
 </script>
 
@@ -58,18 +60,24 @@ function handleClick() {
             @click="handleClick"
         >
             <v-img
-                :src="resolvedSrc"
+                v-if="!showErrorBlock"
+                :src="src"
                 :aspect-ratio="aspectRatio"
                 :cover="cover"
                 class="image-preview"
                 :class="variant"
                 @error="onImageError"
             />
+            <!-- Broken image: plain gray block, no placeholder artwork -->
+            <div
+                v-else
+                class="image-preview-error"
+            />
 
             <!-- Overlay -->
             <Transition name="avatar-overlay">
               <div
-                v-if="preview && isHovering"
+                v-if="preview && isHovering && !showErrorBlock"
                 class="avatar__overlay"
               >
                 <v-icon

@@ -61,7 +61,14 @@ const props = withDefaults(
   }
 )
 
+const ITEMS_PER_PAGE_OPTIONS = [10, 25, 50, 100]
+
 const totalPages = computed(() => Math.ceil(props.totalItems / itemsPerPage.value))
+
+// Changing the page size should always bring the user back to the first page.
+watch(itemsPerPage, () => {
+  if (page.value !== 1) page.value = 1
+})
 
 const emit = defineEmits<{
   (e: 'update:options', value: unknown): void
@@ -452,25 +459,37 @@ onMounted(() => {
 
 
     <template #bottom>
-      <v-row class="pa-4 align-center">
-        <v-col cols="12" md="6" class="d-flex align-center">
-          <span>
+      <div class="dt-table-footer d-flex flex-wrap align-center justify-end ga-3 pa-4">
+        <div class="d-flex align-center ga-2">
+          <span class="text-no-wrap">{{ $t('rowsPerPage') }}</span>
+          <v-select
+            v-model="itemsPerPage"
+            :items="ITEMS_PER_PAGE_OPTIONS"
+            density="compact"
+            variant="outlined"
+            hide-details
+            class="dt-rows-per-page"
+          />
+        </div>
+
+        <div class="d-flex flex-nowrap align-center ga-3">
+          <span class="text-no-wrap dt-footer-counter">
             {{ $t('pageText', {
               from: (page - 1) * itemsPerPage + 1,
               to: Math.min(page * itemsPerPage, totalItems),
               total: totalItems
             }) }}
           </span>
-        </v-col>
-        <v-col cols="12" md="6" class="d-flex justify-end">
+
           <v-pagination
             v-model="page"
             :length="totalPages"
             :total-visible="5"
-            density="comfortable"
+            density="compact"
+            class="dt-pagination"
           />
-        </v-col>
-      </v-row>
+        </div>
+      </div>
     </template>
   </v-data-table-server>
 
@@ -587,6 +606,95 @@ onMounted(() => {
   align-items: center;
   gap: 4px;
   width: max-content;
+}
+
+/* Rows-per-page selector in the table footer */
+.dt-rows-per-page {
+  width: 76px;
+  max-width: 76px;
+  flex: 0 0 auto;
+}
+
+/* Keep the counter and the pager on one line, vertically centred */
+.dt-table-footer {
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.dt-footer-counter,
+.dt-table-footer > div > span {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  line-height: 1;
+}
+
+/* Compact pager: small square buttons, tight spacing, vertically centred */
+.dt-pagination {
+  display: flex;
+  align-items: center;
+}
+
+.dt-pagination :deep(.v-pagination__list) {
+  width: auto;
+  align-items: center;
+}
+
+/* li wraps an inline-flex button → without display:flex it adds baseline gap
+   and pushes the pager out of line with the footer text. */
+.dt-pagination :deep(.v-pagination__item),
+.dt-pagination :deep(.v-pagination__prev),
+.dt-pagination :deep(.v-pagination__next),
+.dt-pagination :deep(.v-pagination__first),
+.dt-pagination :deep(.v-pagination__last) {
+  display: flex;
+  align-items: center;
+  margin: 0 1px;
+}
+
+.dt-pagination :deep(.v-btn) {
+  /* Force a fixed flex box: Vuetify's default inline-grid shifts the content
+     when width/height are overridden. */
+  --v-btn-height: 30px;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 !important;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1 !important;
+  letter-spacing: 0;
+  text-indent: 0;
+  border-radius: 4px;
+}
+
+.dt-pagination :deep(.v-btn__content) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.dt-pagination :deep(.v-btn .v-icon) {
+  font-size: 18px !important;
+  opacity: 0.85;
+}
+
+.dt-rows-per-page :deep(.v-field__input) {
+  min-height: 30px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.dt-rows-per-page :deep(.v-field) {
+  --v-input-control-height: 30px;
+}
+
+.dt-rows-per-page :deep(.v-select__selection-text) {
+  font-size: 0.875rem;
 }
 
 .dt-action-btn {

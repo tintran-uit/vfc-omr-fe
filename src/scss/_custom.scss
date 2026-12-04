@@ -594,6 +594,14 @@ input[type="number"] {
   width: 168px;
 }
 
+/* Broken image inside ImagePreview: plain gray block (no placeholder artwork),
+   so "no picture yet" and "picture is broken" look different. */
+.image-preview-error {
+  width: 100%;
+  height: 100%;
+  background-color: rgba(var(--v-theme-on-surface), 0.12);
+}
+
 /* Church list thumbnail — reuses the church info ImagePreview component.
    Must stay global: the component root is `v-hover`, so scoped styles from the
    page are not applied to it and the wrapper would collapse to 0 width. */

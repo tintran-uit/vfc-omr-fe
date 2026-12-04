@@ -77,7 +77,7 @@ const light: ThemeDefinition = {
     chartGiving: "#96639B",
     chartMfp: "#C5893E",
 
-    chartVisit: "#B5282E",
+    chartVisit: "#3E76C8",
   },
 };
 
@@ -124,6 +124,8 @@ const dark: ThemeDefinition = {
     gray100: "#141414",
     primary200: "#8dc5f8",
     secondary200: "#bdbdbd",
+
+    chartVisit: "#5B9BD5",
   },
 };
 

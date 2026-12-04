@@ -149,7 +149,7 @@ const buildOptions = () => {
     <template v-slot:[`item.pic`]="{ item }">
       <ImagePreview
         :src="item?.photo_url || churchThumbPlaceholder"
-        :fallback="churchThumbPlaceholder"
+        hide-on-error
         variant="cover"
         class="church-pic"
       />
