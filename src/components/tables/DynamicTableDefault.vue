@@ -487,7 +487,53 @@ onMounted(() => {
             :total-visible="5"
             density="compact"
             class="dt-pagination"
-          />
+          >
+            <template #item="{ page: pageNumber, isActive, props: btnProps }">
+              <button
+                type="button"
+                class="dt-page"
+                :class="{
+                  'dt-page--active': isActive,
+                  'dt-page--ellipsis': btnProps.ellipsis,
+                }"
+                :disabled="btnProps.disabled"
+                :aria-label="btnProps['aria-label']"
+                @click="btnProps.onClick"
+              >
+                {{ btnProps.ellipsis ? "…" : pageNumber }}
+              </button>
+            </template>
+
+            <template #prev="{ onClick, disabled, icon, ...rest }">
+              <button
+                type="button"
+                class="dt-page dt-page--nav"
+                v-bind="rest"
+                :disabled="disabled"
+                @click="onClick"
+              >
+                <v-icon
+                  :icon="icon"
+                  size="18"
+                />
+              </button>
+            </template>
+
+            <template #next="{ onClick, disabled, icon, ...rest }">
+              <button
+                type="button"
+                class="dt-page dt-page--nav"
+                v-bind="rest"
+                :disabled="disabled"
+                @click="onClick"
+              >
+                <v-icon
+                  :icon="icon"
+                  size="18"
+                />
+              </button>
+            </template>
+          </v-pagination>
         </div>
       </div>
     </template>
@@ -652,34 +698,50 @@ onMounted(() => {
   margin: 0 1px;
 }
 
-.dt-pagination :deep(.v-btn) {
-  /* Force a fixed flex box: Vuetify's default inline-grid shifts the content
-     when width/height are overridden. */
-  --v-btn-height: 30px;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 30px;
-  min-width: 30px;
-  height: 30px;
-  padding: 0 !important;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1 !important;
-  letter-spacing: 0;
-  text-indent: 0;
-  border-radius: 4px;
-}
-
-.dt-pagination :deep(.v-btn__content) {
-  display: flex;
+/* Custom page buttons: plain flex boxes → the label is always centred */
+.dt-page {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 4px;
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
-.dt-pagination :deep(.v-btn .v-icon) {
-  font-size: 18px !important;
+.dt-page:hover:not(:disabled) {
+  background-color: rgba(var(--v-theme-on-surface), 0.06);
+}
+
+.dt-page--active {
+  background-color: rgba(var(--v-theme-on-surface), 0.12);
+  font-weight: 600;
+}
+
+.dt-page:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dt-page--ellipsis {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.dt-page--ellipsis:hover {
+  background-color: transparent;
+}
+
+.dt-page--nav :deep(.v-icon) {
   opacity: 0.85;
 }
 

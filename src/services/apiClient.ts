@@ -8,6 +8,12 @@ type AxiosConfigWithLoading = InternalAxiosRequestConfig & {
   showLoading?: boolean
   rawResponse?: boolean
   silent?: boolean
+  skipAuthRedirect?: boolean
+}
+
+type PostOptions = {
+  silent?: boolean
+  skipAuthRedirect?: boolean
 }
 
 const instance = axios.create({
@@ -36,13 +42,14 @@ const get = async (uri, params = {}, showLoading = true, silent = false) => {
   // }
 }
 
-const post = async (uri, payload, showLoading = true) => {
+const post = async (uri, payload, showLoading = true, options: PostOptions = {}) => {
   // try {
     const {data: respData} = await instance.post(
       uri,
       payload,
       {
-        showLoading
+        showLoading,
+        ...options
       }
     )
     
@@ -167,12 +174,14 @@ instance.interceptors.response.use(
     return response.data;
   },
   (error) => {
-    if ((error.config as AxiosConfigWithLoading | undefined)?.showLoading) {
+    const config = error.config as AxiosConfigWithLoading | undefined;
+
+    if (config?.showLoading) {
       const loading = useLoadingStore();
       loading.hide();
     }
 
-      if (error.response && error.response.status === 401) {
+      if (error.response && error.response.status === 401 && !config?.skipAuthRedirect) {
           // Keep Pinia in sync with localStorage without static import cycles
           // (apiClient is imported by authService which is imported by authStore).
           import('@/stores/authStore')
@@ -200,7 +209,7 @@ instance.interceptors.response.use(
 
         // When the API returns field-level validation errors, let the caller show them
         // inline (e.g. DynamicFormDefault.setServerErrors) instead of a generic toast.
-        if (!hasFieldErrors && data?.message && !(error.config as AxiosConfigWithLoading | undefined)?.silent) {
+        if (!hasFieldErrors && data?.message && !config?.silent) {
           useMessageStore().error(data.message);
         }
 

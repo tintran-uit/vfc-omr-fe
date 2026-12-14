@@ -1,20 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { FileExcelOutlined, FilePdfOutlined } from "@ant-design/icons-vue";
 import SelectInput from "@/components/input/SelectInput.vue";
 import UserSelectInput from "@/components/input/UserSelectInput.vue";
-import { useGenerateReport } from "@/composables/useGenerateReport";
-import { useGeographicalRegionStore } from "@/stores/geographicalRegionStore";
+import { useGenerateReport, yearOptions } from "@/composables/useGenerateReport";
 
 defineOptions({ name: "GenerateReportLeadersSpreadsheet" });
 
 const REPORTS = [
-  {
-    id: "24_months_visits",
-    code: "[# 20]",
-    hintKey: "generateReport.typeHints.monthlyData",
-    nameKey: "generateReport.leaderSheetTwoYearVisits",
-  },
   {
     id: "12_months_church_planting",
     code: "[# 28]",
@@ -22,22 +16,10 @@ const REPORTS = [
     nameKey: "generateReport.leaderSheetPlantingA3",
   },
   {
-    id: "12_months_church_planting_a4",
-    code: "[# 39]",
-    hintKey: "generateReport.typeHints.yearlyData",
-    nameKey: "generateReport.leaderSheetPlantingA4",
-  },
-  {
-    id: "leader_credentials_report",
-    code: "[# 30]",
-    hintKey: "",
-    nameKey: "generateReport.leaderSheetCredentials",
-  },
-  {
-    id: "picture_church_pastor",
-    code: "[# 32]",
-    hintKey: "generateReport.typeHints.latestData",
-    nameKey: "generateReport.leaderSheetPictures",
+    id: "24_months_visits",
+    code: "[# 20]",
+    hintKey: "generateReport.typeHints.monthlyData",
+    nameKey: "generateReport.leaderSheetTwoYearVisits",
   },
   {
     id: "36_months_projections",
@@ -51,23 +33,45 @@ const REPORTS = [
     hintKey: "",
     nameKey: "generateReport.leaderSheetProjectionsOnly",
   },
+  {
+    id: "leader_credentials_report",
+    code: "[# 30]",
+    hintKey: "",
+    nameKey: "generateReport.leaderSheetCredentials",
+  },
+  {
+    id: "list_of_all_churches",
+    code: "[# 39]",
+    hintKey: "generateReport.typeHints.yearlyData",
+    nameKey: "generateReport.leaderSheetPlantingA4",
+  },
+  {
+    id: "picture_church_pastor",
+    code: "[# 32]",
+    hintKey: "generateReport.typeHints.latestData",
+    nameKey: "generateReport.leaderSheetPictures",
+  },
 ] as const;
 
 const { t, te } = useI18n();
-const geographicalRegionStore = useGeographicalRegionStore();
 
 const { reportTypeOptions, errorMessage, submitting, loadingFormData, generate } =
   useGenerateReport("user_data");
 
 const formRef = ref();
 const userId = ref<number | string | null>(null);
-const geographicalRegionId = ref<number | null>(null);
 const reportType = ref<string | null>(null);
-const year = ref<number | null>(new Date().getFullYear());
-const showGeoScope = ref(false);
+const currentYear = new Date().getFullYear();
+const endYear = ref<string | null>(String(currentYear));
+const years = yearOptions(currentYear - 1500, 5);
+const fileType = ref<"pdf" | "xls">("pdf");
 
-const geographicalRegions = computed(() => geographicalRegionStore.asyncOptions);
 const reportMeta = Object.fromEntries(REPORTS.map((report) => [report.id, report]));
+
+/** The [# 39] sheet used to be sent as `12_months_church_planting_a4`; keep its label working. */
+const REPORT_ALIASES: Record<string, string> = {
+  "12_months_church_planting_a4": "list_of_all_churches",
+};
 
 const options = computed(() => {
   const source = reportTypeOptions.value.length
@@ -78,7 +82,8 @@ const options = computed(() => {
       }));
 
   return source.map((option) => {
-    const meta = reportMeta[option.id];
+    const aliasId = REPORT_ALIASES[option.id];
+    const meta = reportMeta[option.id] ?? (aliasId ? reportMeta[aliasId] : undefined);
     const nameKey = meta?.nameKey;
     return {
       ...option,
@@ -101,43 +106,22 @@ watch(
   { immediate: true },
 );
 
-watch(showGeoScope, (open) => {
-  if (!open) geographicalRegionId.value = null;
-});
-
-function onYearInput(event: Event) {
-  const raw = (event.target as HTMLInputElement).value.trim();
-  if (!raw) {
-    year.value = null;
-    return;
-  }
-
-  const parsed = Number(raw);
-  year.value = Number.isFinite(parsed) ? parsed : null;
-}
-
-function stepYear(delta: number) {
-  if (year.value == null) {
-    year.value = new Date().getFullYear();
-    return;
-  }
-
-  year.value += delta;
-}
-
 const onSubmit = async () => {
   const { valid } = (await formRef.value?.validate()) ?? { valid: true };
-  if (!valid || !reportType.value) return;
+  if (!valid || !reportType.value || !endYear.value) return;
 
+  const downloadPdf = fileType.value === "pdf";
   await generate(
     "userData",
     {
       user_id: userId.value,
-      geographical_region_id: showGeoScope.value ? geographicalRegionId.value : null,
-      end_year: Number(year.value),
+      // Geographic scope is not offered on this page, the key stays null for the API.
+      geographical_region_id: null,
+      end_year: Number(endYear.value),
       report_type: reportType.value,
     },
-    `${reportType.value}.pdf`,
+    `${reportType.value}.${downloadPdf ? "pdf" : "xlsx"}`,
+    downloadPdf ? "pdf" : "file",
   );
 };
 </script>
@@ -209,24 +193,8 @@ const onSubmit = async () => {
         </v-alert>
 
         <div class="leader-sheet__row">
-          <div>
-            <div class="leader-sheet__label">
-              {{ $t("generateReport.labelUser") }}
-            </div>
-            <button
-              type="button"
-              class="leader-sheet__scope"
-              @click="showGeoScope = !showGeoScope"
-            >
-              {{ showGeoScope ? "−" : "+" }}
-              {{
-                $t(
-                  showGeoScope
-                    ? "generateReport.hideGeographicScope"
-                    : "generateReport.limitGeographicScope",
-                )
-              }}
-            </button>
+          <div class="leader-sheet__label">
+            {{ $t("generateReport.labelUser") }}
           </div>
           <UserSelectInput
             v-model="userId"
@@ -238,69 +206,21 @@ const onSubmit = async () => {
           />
         </div>
 
-        <div
-          v-if="showGeoScope"
-          class="leader-sheet__row"
-        >
-          <div class="leader-sheet__label">
-            {{ $t("generateReport.labelGeographicalRegion") }}
-          </div>
-          <SelectInput
-            v-model="geographicalRegionId"
-            class="leader-sheet__region"
-            :items="geographicalRegions"
-            item-title="name"
-            item-value="id"
-            :clearable="false"
-            hide-details="auto"
-          />
-        </div>
-
         <div class="leader-sheet__row">
           <div class="leader-sheet__label">
             {{ $t("generateReport.labelReportBackFromYear") }}
           </div>
-          <v-input
-            :model-value="year"
+          <SelectInput
+            v-model="endYear"
             class="leader-sheet__year"
-            :rules="[required($t('generateReport.labelReportBackFromYear'))]"
+            :items="years"
+            item-title="name"
+            item-value="id"
+            :placeholder="$t('generateReport.placeholderYear')"
+            :clearable="false"
             hide-details="auto"
-          >
-            <div class="year-stepper">
-              <input
-                class="year-stepper__value"
-                inputmode="numeric"
-                :value="year ?? ''"
-                :aria-label="$t('generateReport.labelReportBackFromYear')"
-                @input="onYearInput"
-              />
-              <button
-                v-if="year != null"
-                type="button"
-                class="year-stepper__clear"
-                :aria-label="$t('generateReport.labelReportBackFromYear')"
-                @click="year = null"
-              >
-                ×
-              </button>
-              <div class="year-stepper__spin">
-                <button
-                  type="button"
-                  :aria-label="$t('generateReport.labelReportBackFromYear')"
-                  @click="stepYear(1)"
-                >
-                  <span class="year-stepper__caret year-stepper__caret--up" />
-                </button>
-                <button
-                  type="button"
-                  :aria-label="$t('generateReport.labelReportBackFromYear')"
-                  @click="stepYear(-1)"
-                >
-                  <span class="year-stepper__caret year-stepper__caret--down" />
-                </button>
-              </div>
-            </div>
-          </v-input>
+            :rules="[required($t('generateReport.labelReportBackFromYear'))]"
+          />
         </div>
 
         <p class="leader-sheet__hint">
@@ -348,6 +268,28 @@ const onSubmit = async () => {
         </div>
 
         <div class="leader-sheet__actions">
+          <div class="leader-sheet__formats">
+            <label class="file-format">
+              <input
+                v-model="fileType"
+                type="radio"
+                name="leader-sheet-file"
+                value="pdf"
+              />
+              <FilePdfOutlined class="file-format__icon file-format__icon--pdf" />
+              <span>PDF</span>
+            </label>
+            <label class="file-format">
+              <input
+                v-model="fileType"
+                type="radio"
+                name="leader-sheet-file"
+                value="xls"
+              />
+              <FileExcelOutlined class="file-format__icon file-format__icon--xls" />
+              <span>XLS</span>
+            </label>
+          </div>
           <v-btn
             color="primary"
             type="submit"
@@ -401,21 +343,7 @@ const onSubmit = async () => {
   line-height: 1.3;
 }
 
-.leader-sheet__scope {
-  display: block;
-  margin-top: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #1a73c7;
-  font-size: 0.875rem;
-  line-height: 1.3;
-  cursor: pointer;
-  text-align: left;
-}
-
 .leader-sheet__user,
-.leader-sheet__region,
 .leader-sheet__year {
   :deep(.v-input__details) {
     padding-inline: 0;
@@ -423,82 +351,12 @@ const onSubmit = async () => {
 }
 
 .leader-sheet__year {
-  :deep(.v-input__control) {
-    display: flex;
+  width: 100%;
+  max-width: 320px;
+
+  :deep(.v-input__details) {
+    padding-inline: 0;
   }
-}
-
-.leader-sheet__year.v-input--error .year-stepper {
-  border-color: rgb(var(--v-theme-error));
-}
-
-.year-stepper {
-  display: inline-flex;
-  align-items: stretch;
-  width: 148px;
-  height: 32px;
-  border: 1px solid #c5c5c5;
-  border-radius: 2px;
-  background: #fff;
-  overflow: hidden;
-}
-
-.year-stepper__value {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  padding: 0 4px 0 8px;
-  background: transparent;
-  color: #222;
-  font-size: 0.875rem;
-}
-
-.year-stepper__clear {
-  border: 0;
-  background: transparent;
-  color: #8a8a8a;
-  padding: 0 4px;
-  cursor: pointer;
-  font-size: 16px;
-  line-height: 1;
-}
-
-.year-stepper__spin {
-  display: flex;
-  flex-direction: column;
-  width: 18px;
-  border-left: 1px solid #c5c5c5;
-}
-
-.year-stepper__spin button {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  background: #f3f3f3;
-  padding: 0;
-  cursor: pointer;
-}
-
-.year-stepper__spin button + button {
-  border-top: 1px solid #d0d0d0;
-}
-
-.year-stepper__caret {
-  width: 0;
-  height: 0;
-  border-left: 3.5px solid transparent;
-  border-right: 3.5px solid transparent;
-}
-
-.year-stepper__caret--up {
-  border-bottom: 4px solid #666;
-}
-
-.year-stepper__caret--down {
-  border-top: 4px solid #666;
 }
 
 .leader-sheet__hint {
@@ -565,8 +423,46 @@ const onSubmit = async () => {
 
 .leader-sheet__actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 20px;
   padding: 28px 16px 16px;
+}
+
+.leader-sheet__formats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.file-format {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #333;
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.file-format input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #757575;
+  cursor: pointer;
+}
+
+.file-format__icon {
+  font-size: 18px;
+}
+
+.file-format__icon--pdf {
+  color: #B5282E;
+}
+
+.file-format__icon--xls {
+  color: #217346;
 }
 
 .leader-sheet__generate {

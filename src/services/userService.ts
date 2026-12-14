@@ -38,6 +38,25 @@ export const userService  = {
     async changeEmail(data) {
         return await apiClient.post(`/users/change-email`, data)
     },
+    async forgotPassword(email: string) {
+        return await apiClient.post(
+            `/users/forgot-password`,
+            { email },
+            true,
+            { silent: true, skipAuthRedirect: true }
+        );
+    },
+    async resetPassword(token: string, newPassword: string) {
+        return await apiClient.post(
+            `/users/reset-password`,
+            {
+                token,
+                new_password: newPassword
+            },
+            true,
+            { silent: true, skipAuthRedirect: true }
+        );
+    },
     async changePasswordMe(data) {
 
     },

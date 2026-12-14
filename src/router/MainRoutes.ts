@@ -423,7 +423,7 @@ const MainRoutes = {
     {
       name: "GenerateReportOverseerRegGoals",
       path: "generate-reports/overseer-reg-goals",
-      component: () => import("@/views/generate-reports/EventStyleReport.vue"),
+      component: () => import("@/views/generate-reports/OverseerRegGoalsReport.vue"),
       meta: {
         permissions: ["report.overseer-reg-goals"],
         title: "generateReport.overseerRegGoalsTitle",
@@ -434,7 +434,7 @@ const MainRoutes = {
     {
       name: "GenerateReportOverseerGoalsActuals",
       path: "generate-reports/overseer-goals-actuals",
-      component: () => import("@/views/generate-reports/EventStyleReport.vue"),
+      component: () => import("@/views/generate-reports/OverseerGoalsActualsReport.vue"),
       meta: {
         permissions: ["report.overseer-goals-actuals"],
         title: "generateReport.overseerGoalsActualsTitle",
@@ -445,7 +445,7 @@ const MainRoutes = {
     {
       name: "GenerateReportOverseerGoals3Year",
       path: "generate-reports/overseer-goals-3-year",
-      component: () => import("@/views/generate-reports/EventStyleReport.vue"),
+      component: () => import("@/views/generate-reports/OverseerGoals3YearReport.vue"),
       meta: {
         permissions: ["report.overseer-goals-3yr"],
         title: "generateReport.overseerGoals3YearTitle",

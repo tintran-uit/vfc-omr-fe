@@ -11,21 +11,23 @@ const PublicRoutes = {
       component: () => import('@/views/authentication/LoginPage.vue'),
       meta: { title: 'pageTitle.login' }
     },
-    // {
-    //   name: 'Forgot Password',
-    //   path: '/forgot-pwd',
-    //   component: () => import('@/views/authentication/auth1/ForgotPwd1.vue')
-    // },
+    {
+      name: 'ForgotPassword',
+      path: '/forgot-password',
+      component: () => import('@/views/authentication/ForgotPasswordPage.vue'),
+      meta: { title: 'pageTitle.forgotPassword' }
+    },
     // {
     //   name: 'Check Mail',
     //   path: '/check-mail',
     //   component: () => import('@/views/authentication/auth1/CheckMail1.vue')
     // },
-    // {
-    //   name: 'Reset Password',
-    //   path: '/reset-pwd',
-    //   component: () => import('@/views/authentication/auth1/ResetPwd1.vue')
-    // },
+    {
+      name: 'ResetPassword',
+      path: '/reset-password',
+      component: () => import('@/views/authentication/ResetPasswordPage.vue'),
+      meta: { title: 'pageTitle.resetPassword' }
+    },
     // {
     //   name: 'Under Construction',
     //   path: '/construction',

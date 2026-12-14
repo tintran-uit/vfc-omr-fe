@@ -1,45 +1,102 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { userService } from '@/services/userService';
+import { extractApiError } from '@/utils/formErrors';
 
+type Feedback = {
+  type: 'success' | 'error';
+  message: string;
+};
+
+const { t } = useI18n();
+
+const formRef = ref();
 const valid = ref(false);
-const logform = ref();
 const email = ref('');
-// Email validation rules
-const emailRules = ref([
-  (v: string) => !!v.trim() || 'E-mail is required',
-  (v: string) => {
-    const trimmedEmail = v.trim();
-    return !/\s/.test(trimmedEmail) || 'E-mail must not contain spaces';
-  },
-  (v: string) => /.+@.+\..+/.test(v.trim()) || 'E-mail must be valid'
+const isSubmitting = ref(false);
+const feedback = ref<Feedback | null>(null);
+
+const emailRules = computed(() => [
+  (v: string) => !!v?.trim() || t('validation.required', { field: t('forgotPassword.emailLabel') }),
+  (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v ?? '').trim()) || t('validation.email')
 ]);
 
-const router = useRouter();
+async function handleSubmit() {
+  if (isSubmitting.value) return;
 
-function validate() {
-  if (logform.value && logform.value.validate()) {
-    router.push('/starter');
+  feedback.value = null;
+
+  const { valid: isValid } = await formRef.value.validate();
+  if (!isValid) return;
+
+  isSubmitting.value = true;
+  try {
+    email.value = email.value.trim();
+    await userService.forgotPassword(email.value);
+    feedback.value = {
+      type: 'success',
+      message: t('forgotPassword.success')
+    };
+  } catch (error) {
+    const { message, errors } = extractApiError(error);
+    feedback.value = {
+      type: 'error',
+      message: message || Object.values(errors).flat()[0] || t('message.errorTitle')
+    };
+  } finally {
+    isSubmitting.value = false;
   }
 }
 </script>
 
 <template>
-  <v-form ref="logform" lazy-validation v-model="valid" action="/starter" @submit.prevent="validate" class="mt-7 loginForm">
-    <v-label>Email address</v-label>
-    <v-text-field
-      v-model="email"
-      :rules="emailRules"
-      placeholder="Enter email address"
-      class="mt-2 mb-6"
-      required
-      hide-details="auto"
-      variant="outlined"
-      color="primary"
-      @input="email = email.trim()"
-    ></v-text-field>
+  <v-form ref="formRef" v-model="valid" class="mt-7 loginForm" @submit.prevent="handleSubmit">
+    <v-alert v-if="feedback" :type="feedback.type" variant="tonal" class="mb-6">
+      {{ feedback.message }}
+    </v-alert>
+    <div>
+      <v-label>{{ $t('forgotPassword.emailLabel') }}</v-label>
+      <v-text-field
+        v-model="email"
+        :rules="emailRules"
+        aria-label="email address"
+        class="mt-2"
+        required
+        hide-details="auto"
+        variant="outlined"
+        color="primary"
+        autocomplete="email"
+      ></v-text-field>
+    </div>
 
-    <h6 class="text-caption">Do not forgot to check SPAM box.</h6>
-    <v-btn color="primary" block class="mt-2" variant="flat" size="large" :disabled="!valid" type="submit">Send Password Reset Email</v-btn>
+    <v-btn
+      color="primary"
+      block
+      class="mt-5"
+      variant="flat"
+      size="large"
+      :loading="isSubmitting"
+      :disabled="isSubmitting"
+      type="submit"
+    >
+      {{ $t('forgotPassword.submit') }}
+    </v-btn>
+
+    <div class="text-right mt-5">
+      <router-link :to="{ name: 'Login' }" class="text-primary text-decoration-none">
+        {{ $t('forgotPassword.backToLogin') }}
+      </router-link>
+    </div>
   </v-form>
 </template>
+<style lang="scss">
+.loginForm {
+  .v-text-field .v-field--active input {
+    font-weight: 500;
+  }
+  .v-field--appended {
+    padding-inline-end: 0;
+  }
+}
+</style>

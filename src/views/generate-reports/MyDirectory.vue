@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { FileExcelOutlined, FilePdfOutlined } from "@ant-design/icons-vue";
 import { useGenerateReport } from "@/composables/useGenerateReport";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -34,6 +35,7 @@ const DIRECTORY_OPTIONS = [
 
 const formRef = ref();
 const sortBy = ref<string | null>(null);
+const fileType = ref<"pdf" | "xls">("pdf");
 
 const allowedSorts = computed(() => {
   const sorts: string[] = [];
@@ -57,15 +59,29 @@ const onSubmit = async () => {
   const { valid } = (await formRef.value?.validate()) ?? { valid: true };
   if (!valid || !sortBy.value) return;
 
-  await generate("myDirectory", { sort_by: sortBy.value }, `my-directory-${sortBy.value}.pdf`);
+  const downloadPdf = fileType.value === "pdf";
+  await generate(
+    "myDirectory",
+    { sort_by: sortBy.value },
+    `my-directory-${sortBy.value}.${downloadPdf ? "pdf" : "xlsx"}`,
+    downloadPdf ? "pdf" : "file",
+  );
 };
 </script>
 
 <template>
   <div class="directory-report">
-    <div class="directory-report__banner">
-      {{ $t("mainMenu.generateReports") }}
-    </div>
+    <v-row class="my-2">
+      <v-col
+        cols="12"
+        md="6"
+        class="d-flex align-center"
+      >
+        <div class="text-h4 font-weight-medium">
+          {{ $t("mainMenu.generateReports") }}
+        </div>
+      </v-col>
+    </v-row>
 
     <v-card
       class="directory-report__card"
@@ -122,6 +138,7 @@ const onSubmit = async () => {
         <div class="directory-report__row">
           <div class="directory-report__label">
             {{ $t("generateReport.labelSelectReport") }}
+            <span class="directory-report__required">*</span>
           </div>
           <svg
             class="directory-report__sheet"
@@ -188,6 +205,28 @@ const onSubmit = async () => {
         </p>
 
         <div class="directory-report__actions">
+          <div class="directory-report__formats">
+            <label class="file-format">
+              <input
+                v-model="fileType"
+                type="radio"
+                name="directory-report-file"
+                value="pdf"
+              />
+              <FilePdfOutlined class="file-format__icon file-format__icon--pdf" />
+              <span>PDF</span>
+            </label>
+            <label class="file-format">
+              <input
+                v-model="fileType"
+                type="radio"
+                name="directory-report-file"
+                value="xls"
+              />
+              <FileExcelOutlined class="file-format__icon file-format__icon--xls" />
+              <span>XLS</span>
+            </label>
+          </div>
           <v-btn
             color="primary"
             type="submit"
@@ -204,16 +243,6 @@ const onSubmit = async () => {
 </template>
 
 <style scoped lang="scss">
-.directory-report__banner {
-  margin-bottom: 16px;
-  padding: 14px 18px;
-  background: #3d4b5c;
-  color: #fff;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
 .directory-report__card {
   border-color: #d9d9d9;
   background: #fff;
@@ -239,22 +268,21 @@ const onSubmit = async () => {
 
 .directory-report__row {
   display: grid;
-  grid-template-columns: 140px 28px minmax(0, 1fr);
-  gap: 8px 12px;
+  grid-template-columns: minmax(180px, 240px) 22px minmax(0, 1fr);
+  gap: 12px 16px;
   align-items: center;
   padding: 16px;
   border-bottom: 1px solid #e4e4e4;
 }
 
 .directory-report__label {
-  padding-top: 2px;
   color: #3a3a3a;
   font-size: 0.875rem;
   line-height: 1.3;
 }
 
-.directory-report__sheet {
-  margin-top: 2px;
+.directory-report__required {
+  color: #B5282E;
 }
 
 .directory-report__input {
@@ -315,8 +343,46 @@ const onSubmit = async () => {
 
 .directory-report__actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 20px;
   padding: 28px 16px 16px;
+}
+
+.directory-report__formats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.file-format {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #333;
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.file-format input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #757575;
+  cursor: pointer;
+}
+
+.file-format__icon {
+  font-size: 18px;
+}
+
+.file-format__icon--pdf {
+  color: #B5282E;
+}
+
+.file-format__icon--xls {
+  color: #217346;
 }
 
 .directory-report__generate {

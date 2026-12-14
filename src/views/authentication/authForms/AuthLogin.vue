@@ -4,28 +4,17 @@ import { ref } from 'vue';
 import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons-vue';
 import { useAuthStore } from '@/stores/authStore';
 import { Form } from 'vee-validate';
-import TranslationOutlined from '@ant-design/icons-vue/TranslationOutlined'
 import LanguageDD from '@/layouts/dashboard/vertical-header/LanguageDD.vue'
 
-const checkbox = ref(false);
 const valid = ref(false);
 const show1 = ref(false);
-const password = ref('password123');
-const username = ref('hai03');
+const password = ref('');
+const username = ref('');
 // Password validation rules
 const passwordRules = ref([
   (v: string) => !!v || 'Password is required',
   (v: string) => v === v.trim() || 'Password cannot start or end with spaces',
   // (v: string) => v.length <= 10 || 'Password must be less than 10 characters'
-]);
-// Email validation rules
-const emailRules = ref([
-  (v: string) => !!v.trim() || 'E-mail is required',
-  (v: string) => {
-    const trimmedEmail = v.trim();
-    return !/\s/.test(trimmedEmail) || 'E-mail must not contain spaces';
-  },
-  (v: string) => /.+@.+\..+/.test(v.trim()) || 'E-mail must be valid'
 ]);
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -46,6 +35,9 @@ function validate(values: any, { setErrors }: any) {
     <h3 class="text-h3 text-center mb-0">Login</h3>
   </div> -->
   <Form @submit="validate" class="mt-7 loginForm" v-slot="{ errors, isSubmitting }">
+    <v-alert v-if="errors.apiError" type="error" variant="tonal" class="mb-6">
+      {{ $t('login.invalidCredentials') }}
+    </v-alert>
     <div class="mb-6">
       <v-label>{{ $t('login.emailPlaceholder') }}</v-label>
       <v-text-field
@@ -87,9 +79,9 @@ function validate(values: any, { setErrors }: any) {
     </v-btn>
     
     <div class="text-right mt-5">
-      <a href="#" class="forgot-link">
+      <router-link :to="{ name: 'ForgotPassword' }" class="forgot-link text-primary text-decoration-none">
         {{ $t('login.forgotPassword') }}
-      </a>
+      </router-link>
     </div>
 
     <!-- Language switcher -->
@@ -97,10 +89,6 @@ function validate(values: any, { setErrors }: any) {
       <LanguageDD />
     </div>
     <!-- #Language switcher -->
-
-    <div v-if="errors.apiError" class="mt-2">
-      <v-alert color="error">{{ $t('Wrong username or password') }}</v-alert>
-    </div>
   </Form>
 </template>
 <style lang="scss">

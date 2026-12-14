@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { FileExcelOutlined, FilePdfOutlined } from "@ant-design/icons-vue";
+import SelectInput from "@/components/input/SelectInput.vue";
 import UserSelectInput from "@/components/input/UserSelectInput.vue";
-import { useGenerateReport } from "@/composables/useGenerateReport";
+import { useGenerateReport, yearOptions } from "@/composables/useGenerateReport";
 
 defineOptions({ name: "GenerateReportLeadersGraph" });
 
@@ -29,7 +31,10 @@ const { reportTypeOptions, errorMessage, submitting, loadingFormData, generate }
 const formRef = ref();
 const userId = ref<number | string | null>(null);
 const reportType = ref<string | null>(null);
-const year = ref<number | null>(new Date().getFullYear());
+const currentYear = new Date().getFullYear();
+const endYear = ref<string | null>(String(currentYear));
+const years = yearOptions(currentYear - 1500, 5);
+const fileType = ref<"pdf" | "xls">("pdf");
 
 const reportMeta = Object.fromEntries(REPORTS.map((report) => [report.id, report]));
 
@@ -65,38 +70,20 @@ watch(
   { immediate: true },
 );
 
-function onYearInput(event: Event) {
-  const raw = (event.target as HTMLInputElement).value.trim();
-  if (!raw) {
-    year.value = null;
-    return;
-  }
-
-  const parsed = Number(raw);
-  year.value = Number.isFinite(parsed) ? parsed : null;
-}
-
-function stepYear(delta: number) {
-  if (year.value == null) {
-    year.value = new Date().getFullYear();
-    return;
-  }
-
-  year.value += delta;
-}
-
 const onSubmit = async () => {
   const { valid } = (await formRef.value?.validate()) ?? { valid: true };
-  if (!valid || !reportType.value) return;
+  if (!valid || !reportType.value || !endYear.value) return;
 
+  const downloadPdf = fileType.value === "pdf";
   await generate(
     "userGraph",
     {
       user_id: userId.value,
-      end_year: Number(year.value),
+      end_year: Number(endYear.value),
       report_type: reportType.value,
     },
-    `${reportType.value}.pdf`,
+    `${reportType.value}.${downloadPdf ? "pdf" : "xlsx"}`,
+    downloadPdf ? "pdf" : "file",
   );
 };
 </script>
@@ -185,47 +172,17 @@ const onSubmit = async () => {
           <div class="leader-graph__label">
             {{ $t("generateReport.labelReportBackFromYear") }}
           </div>
-          <v-input
-            :model-value="year"
+          <SelectInput
+            v-model="endYear"
             class="leader-graph__year"
-            :rules="[required($t('generateReport.labelReportBackFromYear'))]"
+            :items="years"
+            item-title="name"
+            item-value="id"
+            :placeholder="$t('generateReport.placeholderYear')"
+            :clearable="false"
             hide-details="auto"
-          >
-            <div class="year-stepper">
-              <input
-                class="year-stepper__value"
-                inputmode="numeric"
-                :value="year ?? ''"
-                :aria-label="$t('generateReport.labelReportBackFromYear')"
-                @input="onYearInput"
-              />
-              <button
-                v-if="year != null"
-                type="button"
-                class="year-stepper__clear"
-                :aria-label="$t('generateReport.labelReportBackFromYear')"
-                @click="year = null"
-              >
-                ×
-              </button>
-              <div class="year-stepper__spin">
-                <button
-                  type="button"
-                  :aria-label="$t('generateReport.labelReportBackFromYear')"
-                  @click="stepYear(1)"
-                >
-                  <span class="year-stepper__caret year-stepper__caret--up" />
-                </button>
-                <button
-                  type="button"
-                  :aria-label="$t('generateReport.labelReportBackFromYear')"
-                  @click="stepYear(-1)"
-                >
-                  <span class="year-stepper__caret year-stepper__caret--down" />
-                </button>
-              </div>
-            </div>
-          </v-input>
+            :rules="[required($t('generateReport.labelReportBackFromYear'))]"
+          />
         </div>
 
         <p class="leader-graph__hint">
@@ -273,6 +230,28 @@ const onSubmit = async () => {
         </div>
 
         <div class="leader-graph__actions">
+          <div class="leader-graph__formats">
+            <label class="file-format">
+              <input
+                v-model="fileType"
+                type="radio"
+                name="leader-graph-file"
+                value="pdf"
+              />
+              <FilePdfOutlined class="file-format__icon file-format__icon--pdf" />
+              <span>PDF</span>
+            </label>
+            <label class="file-format">
+              <input
+                v-model="fileType"
+                type="radio"
+                name="leader-graph-file"
+                value="xls"
+              />
+              <FileExcelOutlined class="file-format__icon file-format__icon--xls" />
+              <span>XLS</span>
+            </label>
+          </div>
           <v-btn
             color="primary"
             type="submit"
@@ -326,90 +305,19 @@ const onSubmit = async () => {
   line-height: 1.3;
 }
 
-.leader-graph__user,
-.leader-graph__year {
+.leader-graph__user {
   :deep(.v-input__details) {
     padding-inline: 0;
   }
 }
 
 .leader-graph__year {
-  :deep(.v-input__control) {
-    display: flex;
+  width: 100%;
+  max-width: 320px;
+
+  :deep(.v-input__details) {
+    padding-inline: 0;
   }
-}
-
-.leader-graph__year.v-input--error .year-stepper {
-  border-color: rgb(var(--v-theme-error));
-}
-
-.year-stepper {
-  display: inline-flex;
-  align-items: stretch;
-  width: 148px;
-  height: 32px;
-  border: 1px solid #c5c5c5;
-  border-radius: 2px;
-  background: #fff;
-  overflow: hidden;
-}
-
-.year-stepper__value {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  padding: 0 4px 0 8px;
-  background: transparent;
-  color: #222;
-  font-size: 0.875rem;
-}
-
-.year-stepper__clear {
-  border: 0;
-  background: transparent;
-  color: #8a8a8a;
-  padding: 0 4px;
-  cursor: pointer;
-  font-size: 16px;
-  line-height: 1;
-}
-
-.year-stepper__spin {
-  display: flex;
-  flex-direction: column;
-  width: 18px;
-  border-left: 1px solid #c5c5c5;
-}
-
-.year-stepper__spin button {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  background: #f3f3f3;
-  padding: 0;
-  cursor: pointer;
-}
-
-.year-stepper__spin button + button {
-  border-top: 1px solid #d0d0d0;
-}
-
-.year-stepper__caret {
-  width: 0;
-  height: 0;
-  border-left: 3.5px solid transparent;
-  border-right: 3.5px solid transparent;
-}
-
-.year-stepper__caret--up {
-  border-bottom: 4px solid #666;
-}
-
-.year-stepper__caret--down {
-  border-top: 4px solid #666;
 }
 
 .leader-graph__hint {
@@ -476,8 +384,46 @@ const onSubmit = async () => {
 
 .leader-graph__actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 20px;
   padding: 28px 16px 16px;
+}
+
+.leader-graph__formats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.file-format {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #333;
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.file-format input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #757575;
+  cursor: pointer;
+}
+
+.file-format__icon {
+  font-size: 18px;
+}
+
+.file-format__icon--pdf {
+  color: #B5282E;
+}
+
+.file-format__icon--xls {
+  color: #217346;
 }
 
 .leader-graph__generate {

@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { FileExcelOutlined, FilePdfOutlined } from "@ant-design/icons-vue";
 import UserSelectInput from "@/components/input/UserSelectInput.vue";
+import InfoHelpDialog from "@/components/shared/InfoHelpDialog.vue";
 import { readBlobError } from "@/helpers/fileDownload";
 import { generateReportService } from "@/services/generateReportService";
 
@@ -12,11 +14,14 @@ const REPORTS = [
     id: "41",
     code: "[# 41]",
     nameKey: "generateReport.accessRightsUnder",
+    /** Fallback download name; the API returns the real one in `file_name`. */
+    slug: "41_overseer_access_rights",
   },
   {
     id: "42",
     code: "[# 42]",
     nameKey: "generateReport.accessRightsDashboard",
+    slug: "42_overseer_access_rights",
   },
 ] as const;
 
@@ -25,26 +30,35 @@ const { t } = useI18n();
 const formRef = ref();
 const userId = ref<number | string | null>(null);
 const reportType = ref<string>(REPORTS[1].id);
+const fileType = ref<"pdf" | "xls">("pdf");
+const leaderHelpOpen = ref(false);
 const submitting = ref(false);
 const errorMessage = ref("");
+
+/** Same help pattern as the /users/add form: icon next to the label opens a dialog. */
+const leaderHelpTitle = computed(() => t("generateReport.labelUser"));
+const leaderHelpContent = computed(() => t("generateReport.accessRightsInfo"));
 
 const required = (field: string) => (v: unknown) =>
   (v !== null && v !== undefined && v !== "") || t("validation.required", { field });
 
 const onSubmit = async () => {
   const { valid } = (await formRef.value?.validate()) ?? { valid: true };
-  if (!valid || !reportType.value) return;
+  const report = REPORTS.find((option) => option.id === reportType.value);
+  if (!valid || !report) return;
 
   errorMessage.value = "";
   submitting.value = true;
+  const downloadPdf = fileType.value === "pdf";
   try {
     await generateReportService.generate(
       "overseerAccessRights",
       {
         user_id: userId.value,
-        report_type: reportType.value,
+        report_type: report.id,
       },
-      "overseer-access-rights.pdf",
+      `${report.slug}.${downloadPdf ? "pdf" : "xlsx"}`,
+      downloadPdf ? "pdf" : "file",
     );
   } catch (e) {
     errorMessage.value = (await readBlobError(e)) || t("generateReport.generateError");
@@ -122,24 +136,23 @@ const onSubmit = async () => {
 
         <div class="access-report__row">
           <div class="access-report__label-wrap">
-            <span class="access-report__label">
+            <v-label class="access-report__label mb-0">
               {{ $t("generateReport.labelUser") }}
-            </span>
-            <v-tooltip
-              location="top"
-              :text="$t('generateReport.accessRightsLeaderHelp')"
+            </v-label>
+            <v-icon
+              size="16"
+              color="primary"
+              class="ml-1 cursor-pointer"
+              role="button"
+              tabindex="0"
+              :aria-label="leaderHelpTitle"
+              @mousedown.prevent
+              @click.stop.prevent="leaderHelpOpen = true"
+              @keydown.enter.stop="leaderHelpOpen = true"
+              @keydown.space.prevent.stop="leaderHelpOpen = true"
             >
-              <template #activator="{ props }">
-                <button
-                  v-bind="props"
-                  type="button"
-                  class="access-report__help"
-                  :aria-label="$t('generateReport.accessRightsLeaderHelp')"
-                >
-                  ?
-                </button>
-              </template>
-            </v-tooltip>
+              $informationOutline
+            </v-icon>
           </div>
           <UserSelectInput
             v-model="userId"
@@ -181,6 +194,28 @@ const onSubmit = async () => {
         </div>
 
         <div class="access-report__actions">
+          <div class="access-report__formats">
+            <label class="file-format">
+              <input
+                v-model="fileType"
+                type="radio"
+                name="overseer-access-rights-file"
+                value="pdf"
+              />
+              <FilePdfOutlined class="file-format__icon file-format__icon--pdf" />
+              <span>PDF</span>
+            </label>
+            <label class="file-format">
+              <input
+                v-model="fileType"
+                type="radio"
+                name="overseer-access-rights-file"
+                value="xls"
+              />
+              <FileExcelOutlined class="file-format__icon file-format__icon--xls" />
+              <span>XLS</span>
+            </label>
+          </div>
           <v-btn
             color="primary"
             type="submit"
@@ -192,6 +227,12 @@ const onSubmit = async () => {
         </div>
       </v-form>
     </v-card>
+
+    <InfoHelpDialog
+      v-model="leaderHelpOpen"
+      :title="leaderHelpTitle"
+      :content="leaderHelpContent"
+    />
   </div>
 </template>
 
@@ -237,23 +278,6 @@ const onSubmit = async () => {
   color: #3a3a3a;
   font-size: 0.875rem;
   line-height: 1.3;
-}
-
-.access-report__help {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #1a73c7;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: help;
 }
 
 .access-report__user {
@@ -305,8 +329,46 @@ const onSubmit = async () => {
 
 .access-report__actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 20px;
   padding: 28px 16px 16px;
+}
+
+.access-report__formats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.file-format {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #333;
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.file-format input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #757575;
+  cursor: pointer;
+}
+
+.file-format__icon {
+  font-size: 18px;
+}
+
+.file-format__icon--pdf {
+  color: #B5282E;
+}
+
+.file-format__icon--xls {
+  color: #217346;
 }
 
 .access-report__generate {

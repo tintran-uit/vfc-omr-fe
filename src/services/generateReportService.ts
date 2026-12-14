@@ -27,6 +27,25 @@ export type GenerateReportFormData = {
   report_types?: ReportTypeGroups;
 };
 
+/** Goal periods that can be reported on, scoped to a single overseer. */
+export type GoalPeriodOption = {
+  goal_period_id: number;
+  start_year: number;
+  end_year: number;
+  period: string;
+};
+
+/** Half-year reporting periods of an overseer's home church goals. */
+export type HomeChurchGoalOption = {
+  home_church_goal_id: number;
+  goal_period_id: number;
+  start_month: number;
+  start_year: number;
+  end_month: number;
+  end_year: number;
+  period: string;
+};
+
 const ENDPOINTS = {
   church: "/generate-reports/church",
   churchGraph: "/generate-reports/church-reports-graph-reports",
@@ -39,7 +58,14 @@ const ENDPOINTS = {
   event: "/generate-reports/event",
   uaogSearchLog: "/generate-reports/uaog-public-search-log",
   overseerAccessRights: "/generate-reports/overseer-access-rights",
+  overseerGoals3Years: "/generate-reports/overseer-goals-3years",
+  overseerGoalsAll: "/generate-reports/overseer-goals-all",
+  overseerGoalsActuals: "/generate-reports/overseer-goals-actuals",
+  overseerGoalsOnly: "/generate-reports/overseer-goals-only",
 } as const;
+
+const GOAL_PERIODS_ENDPOINT = "/generate-reports/goal-periods";
+const HOME_CHURCH_GOALS_ENDPOINT = "/generate-reports/home-church-goals";
 
 export type ReportEndpointKey = keyof typeof ENDPOINTS;
 
@@ -93,6 +119,13 @@ function unwrapFormData(resp: unknown): GenerateReportFormData {
 
 let formDataPromise: Promise<GenerateReportFormData> | null = null;
 
+function unwrapList<T>(resp: unknown): T[] {
+  if (Array.isArray(resp)) return resp as T[];
+
+  const data = (resp as { data?: unknown } | null)?.data;
+  return Array.isArray(data) ? (data as T[]) : [];
+}
+
 export const generateReportService = {
   async getFormData(): Promise<GenerateReportFormData> {
     if (!formDataPromise) {
@@ -106,6 +139,16 @@ export const generateReportService = {
     }
 
     return formDataPromise;
+  },
+  /** Goal periods of one overseer: GET /generate-reports/goal-periods?user_id=… */
+  async getGoalPeriods(userId: number | string): Promise<GoalPeriodOption[]> {
+    const resp = await apiClient.get(GOAL_PERIODS_ENDPOINT, { user_id: userId });
+    return unwrapList<GoalPeriodOption>(resp);
+  },
+  /** Half-year reporting periods of one overseer: GET /generate-reports/home-church-goals?user_id=… */
+  async getHomeChurchGoals(userId: number | string): Promise<HomeChurchGoalOption[]> {
+    const resp = await apiClient.get(HOME_CHURCH_GOALS_ENDPOINT, { user_id: userId });
+    return unwrapList<HomeChurchGoalOption>(resp);
   },
   generate,
 };
