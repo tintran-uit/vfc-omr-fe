@@ -74,7 +74,11 @@ watch(options, (items) => {
 });
 
 watch(showGeoScope, (open) => {
-  if (!open) geographicalRegionId.value = null;
+  if (!open) {
+    geographicalRegionId.value = null;
+    return;
+  }
+  geographicalRegionStore.fetchForOptions();
 });
 
 const onSubmit = async () => {

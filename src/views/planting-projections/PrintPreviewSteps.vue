@@ -350,7 +350,7 @@ function onPrint() {
   @media print {
     border: 0 !important;
     box-shadow: none !important;
-    background: transparent !important;
+    background: #fff !important;
   }
 
   :deep(.v-card-text) {
@@ -421,8 +421,10 @@ function onPrint() {
 }
 
 .print-check-ico {
-  font-size: 1.1rem;
+  display: inline-block;
+  font-size: 1.7rem;
   line-height: 1;
+  vertical-align: middle;
   user-select: none;
 }
 
@@ -451,8 +453,122 @@ function onPrint() {
   }
 }
 
+.print-check {
+  display: inline-block;
+  margin-right: 4px;
+  font-size: 1.7rem;
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+}
+
 .print-check.done {
   color: #0d47a1;
   font-weight: 700;
+}
+
+/* In ấn: A4 dọc, mỗi projection 1 trang; nội dung giãn lấp đầy bề ngang (190mm) & chiều sâu (277mm) */
+@page planting-projection-preview {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  /* Bỏ padding 8px 12px của v-container (xem _override.scss) để bảng chiếm trọn bề ngang vùng in */
+  .print-preview {
+    page: planting-projection-preview;
+    margin: -8px -12px;
+  }
+
+  .print-projection {
+    break-inside: avoid;
+  }
+
+  .print-preview .printable-block {
+    font-size: 0.975rem !important;
+    line-height: 1.3 !important;
+  }
+
+  .print-preview .print-projection__title {
+    margin-bottom: 5px !important;
+    font-size: 1.3125rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .print-preview .print-projection__title span {
+    font-size: 0.9rem !important;
+  }
+
+  .print-preview .print-section-label {
+    margin-bottom: 2.5px !important;
+    font-size: 0.775rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .print-preview .print-meta,
+  .print-preview .print-step-summary,
+  .print-preview .print-matrix {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+
+    th,
+    td {
+      padding: 8px 5px;
+      font-size: 0.875rem !important;
+      line-height: 1.25 !important;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .print-preview .print-meta th[scope='row'] {
+    width: 24%;
+    min-width: 0;
+  }
+
+  .print-preview .print-step-corner {
+    width: 30%;
+    min-width: 0;
+  }
+
+  .print-preview .print-check-ico {
+    font-size: 1.8125rem;
+  }
+
+  .print-preview .print-matrix-wrap {
+    overflow: visible;
+  }
+
+  .print-preview .print-matrix-corner {
+    width: 16%;
+  }
+
+  .print-preview .print-matrix {
+    tbody th.print-matrix-row-title {
+      max-width: none;
+    }
+
+    thead th.print-matrix-hd {
+      white-space: normal;
+    }
+  }
+
+  .print-preview .print-matrix-cell {
+    padding: 8px 3.75px;
+    font-size: 0.85rem !important;
+    text-align: center;
+  }
+
+  /* Ô hẹp trên khổ dọc: checkbox xuống dòng riêng, giá trị bên dưới */
+  .print-preview .print-matrix-cell .print-check {
+    display: block;
+    margin-right: 0;
+    font-size: 1.8125rem;
+    line-height: 1.15;
+  }
+
+  .print-preview .print-matrix tr {
+    break-inside: avoid;
+  }
 }
 </style>

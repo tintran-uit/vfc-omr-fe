@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useGeographicalRegionStore } from '@/stores/geographicalRegionStore'
 import { geographicalRegionLevelColor } from '@/constants/geographicalRegionConstant'
@@ -8,6 +8,10 @@ const modelValue = defineModel<unknown>();
 
 const { t } = useI18n()
 const geographicalRegionStore = useGeographicalRegionStore()
+
+onMounted(() => {
+  geographicalRegionStore.fetchForOptions()
+})
 
 const props = withDefaults(
   defineProps<{
@@ -21,6 +25,8 @@ const props = withDefaults(
     multiple?: boolean
     chips?: boolean
     closableChips?: boolean
+    /** Icon for the chip close button (defaults to Vuetify's `$delete`) */
+    chipCloseIcon?: string
     hideSelected?: boolean
   }>(),
   {
@@ -75,7 +81,6 @@ function triggerItemClick(itemProps: Record<string, unknown>): void {
       :chips="chips"
       :closable-chips="closableChips"
       :hide-selected="hideSelected"
-      :loading="geographicalRegionStore.loading"
       item-value="id"
       item-title="name"
       location="bottom"
@@ -111,11 +116,31 @@ function triggerItemClick(itemProps: Record<string, unknown>): void {
         <span :style="levelStyle(item.raw)">{{ item.title }}</span>
       </template>
 
-      <template #chip="{ props: chipProps, item }">
+      <template
+        v-if="chips || multiple"
+        #chip="{ props: chipProps, item }"
+      >
         <v-chip
           v-bind="chipProps"
+          :close-icon="chipCloseIcon"
           :style="levelStyle(item.raw)"
-        />
+        >
+          <template
+            v-if="chipCloseIcon"
+            #close
+          >
+            <v-tooltip :text="$t('user.assignRemove')">
+              <template #activator="{ props: tooltipProps }">
+                <v-icon
+                  v-bind="tooltipProps"
+                  :icon="chipCloseIcon"
+                  color="error"
+                  size="x-small"
+                />
+              </template>
+            </v-tooltip>
+          </template>
+        </v-chip>
       </template>
     </v-autocomplete>
 </template>

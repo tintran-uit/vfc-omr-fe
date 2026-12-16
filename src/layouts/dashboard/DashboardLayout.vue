@@ -19,7 +19,6 @@ const route = useRoute();
 const CHURCH_PLANTING_ROUTE_NAMES = new Set<string>([
   'PlantingProjectionRedirect',
   'PlantingProjectionAddRedirect',
-  'PlantingProjectionPrintSimple',
   'PlantingProjectionPrintPreview',
   'PlantingProjectionList',
   'PlantingProjectionAdd',

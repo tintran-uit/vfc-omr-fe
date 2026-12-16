@@ -17,9 +17,7 @@ defineEmits<{
       <tr>
         <th class="assignment-table__id">ID</th>
         <th>{{ $t("user.labelName") }}</th>
-        <th class="text-end assignment-table__remove">
-          {{ $t("user.assignRemove") }}
-        </th>
+        <th class="text-end assignment-table__remove" />
       </tr>
     </thead>
     <tbody>
@@ -38,13 +36,18 @@ defineEmits<{
         <td>{{ item.id }}</td>
         <td>{{ item.name }}</td>
         <td class="text-end">
-          <v-btn
-            icon="$delete"
-            variant="text"
-            size="small"
-            color="error"
-            @click="$emit('remove', item.id)"
-          />
+          <v-tooltip :text="$t('user.assignRemove')">
+            <template #activator="{ props }">
+              <v-btn
+                v-bind="props"
+                icon="$deleteOutline"
+                variant="text"
+                size="small"
+                color="error"
+                @click="$emit('remove', item.id)"
+              />
+            </template>
+          </v-tooltip>
         </td>
       </tr>
     </tbody>

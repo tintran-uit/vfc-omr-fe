@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, useSlots, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDialogStore } from '@/stores/dialogStore'
 import EllipsisTooltip from '@/components/ui/EllipsisTooltip.vue'
@@ -38,6 +38,39 @@ const props = withDefaults(
     noDataMessage: null,
   }
 )
+
+const slots = useSlots()
+const ACTION_BTN_PX = 26
+const ACTION_GAP_PX = 2
+const ACTION_PAD_PX = 24
+
+const actionsColWidth = computed(() => {
+  const actions = props.enabledActions ?? []
+  if (actions.length <= 0) {
+    // Pages like FAQs provide their own `item.actions` slot without enabledActions.
+    return slots['item.actions'] ? '92px' : '24px'
+  }
+  const width = actions.length * ACTION_BTN_PX + Math.max(actions.length - 1, 0) * ACTION_GAP_PX + ACTION_PAD_PX
+  return `${width}px`
+})
+
+const getColWidthPx = (key: string) => {
+  if (key === 'id') return '64px'
+  if (key === 'disabled') return '100px'
+  if (key === 'actions') return actionsColWidth.value
+  return undefined
+}
+
+const getCellStyle = (key: string) => {
+  const w = getColWidthPx(key)
+  if (!w) return undefined
+  return {
+    width: w,
+    minWidth: w,
+    maxWidth: w,
+    overflow: key === 'actions' ? 'visible' : 'hidden',
+  }
+}
 
 const getItemValueAsString = (item: unknown, key: string) => {
   const v = (item as Record<string, unknown>)?.[key]
@@ -134,10 +167,27 @@ const shouldAlwaysTooltip = (key: string) => ['name', 'full_name', 'question_hea
       class="bordered-table rounded-0 dt-table"
       :no-data-text="noDataTextResolved"
     >
+    <template #colgroup>
+      <colgroup>
+        <col
+          v-for="h in headers"
+          :key="h.key"
+          :style="{
+            width: getColWidthPx(String(h.key)),
+            maxWidth: getColWidthPx(String(h.key)),
+          }"
+        />
+      </colgroup>
+    </template>
+
     <template v-slot:headers="{ columns, isSorted, getSortIcon, toggleSort }">
         <tr class="bg-containerBg">
           <template v-for="column in columns" :key="column.key">
-            <th class="text-start text-uppercase text-caption font-weight-bold">
+            <th
+              class="text-start text-uppercase text-caption font-weight-bold dt-col"
+              :class="`dt-col--${column.key}`"
+              :style="getCellStyle(String(column.key))"
+            >
               <div class="d-flex align-center">
                 <template v-if="column?.sortable === true">
                   <span
@@ -168,43 +218,47 @@ const shouldAlwaysTooltip = (key: string) => ['name', 'full_name', 'question_hea
     <template v-slot:item="{ item }">
         <tr>
           <template v-for="header in headers" :key="header.key">
-            <td>
+            <td
+              class="dt-col"
+              :class="`dt-col--${header.key}`"
+              :style="getCellStyle(String(header.key))"
+            >
               <template v-if="header.key === 'actions'">
                 <slot name="item.actions" :item="item">
-                  <div class="d-flex ga-2 text-no-wrap">
+                  <div class="dt-actions">
                 <v-tooltip :text="$t('dataTable.buttonEditTitle')">
                   <template #activator="{ props }">
-                    <v-btn v-bind="props" icon="$edit" variant="text" size="x-small" color="primary" @click="handleActionEdit(item)" v-if="enabledActions.includes('edit')" />
+                    <v-btn v-bind="props" class="dt-action-btn" icon="$edit" variant="text" size="x-small" color="primary" @click="handleActionEdit(item)" v-if="enabledActions.includes('edit')" />
                   </template>
                 </v-tooltip>
                 
                 <v-tooltip :text="$t('dataTable.buttonDeleteTitle')">
                   <template #activator="{ props }">
-                    <v-btn v-bind="props" icon="$delete" variant="text" size="x-small" color="error" @click="handleActionDelete(item)" v-if="enabledActions.includes('delete')" />
+                    <v-btn v-bind="props" class="dt-action-btn" icon="$deleteOutline" variant="text" size="x-small" color="error" @click="handleActionDelete(item)" v-if="enabledActions.includes('delete')" />
                   </template>
                 </v-tooltip>
                 
                 <v-tooltip :text="$t('dataTable.buttonCloneTitle')">
                   <template #activator="{ props }">
-                    <v-btn v-bind="props" icon="$copy" size="x-small" @click="handleActionClone(item)" v-if="enabledActions.includes('clone')" />
+                    <v-btn v-bind="props" class="dt-action-btn" icon="$copy" size="x-small" @click="handleActionClone(item)" v-if="enabledActions.includes('clone')" />
                   </template>
                 </v-tooltip>
                 
                 <v-tooltip :text="$t('dataTable.buttonAssignOverseerTitle')">
                   <template #activator="{ props }">
-                    <v-btn v-bind="props" icon="$earthPlus" size="x-small" @click="handleAssignOverseerAction(item)" v-if="enabledActions.includes('assignOverseer')" />
+                    <v-btn v-bind="props" class="dt-action-btn" icon="$earthPlus" size="x-small" @click="handleAssignOverseerAction(item)" v-if="enabledActions.includes('assignOverseer')" />
                   </template>
                 </v-tooltip>
                 
                <v-tooltip :text="$t('dataTable.buttonDisableTitle')">
                   <template #activator="{ props }">
-                    <v-btn v-bind="props" icon="$blockHelper" size="x-small" @click="handleDisableAction(item)" v-if="enabledActions.includes('disable')" />
+                    <v-btn v-bind="props" class="dt-action-btn" icon="$blockHelper" size="x-small" @click="handleDisableAction(item)" v-if="enabledActions.includes('disable')" />
                   </template>
                </v-tooltip>
 
                 <v-tooltip :text="$t('dataTable.buttonEnableTitle')">
                   <template #activator="{ props }">
-                    <v-btn v-bind="props" icon="$check" size="x-small" @click="handleEnableAction(item)" v-if="enabledActions.includes('enable')" />
+                    <v-btn v-bind="props" class="dt-action-btn" icon="$check" size="x-small" @click="handleEnableAction(item)" v-if="enabledActions.includes('enable')" />
                   </template>
                 </v-tooltip>
                   </div>
@@ -258,5 +312,44 @@ const shouldAlwaysTooltip = (key: string) => ['name', 'full_name', 'question_hea
 </template>
 
 <style scoped>
+.dt-col {
+  min-width: 0;
+}
 
+.dt-col--id {
+  width: 64px;
+  max-width: 64px;
+  white-space: nowrap;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  overflow: hidden;
+}
+
+.dt-col--id .d-flex > span {
+  margin-right: 4px !important;
+}
+
+.dt-col--actions {
+  white-space: nowrap;
+  padding: 2px 12px !important;
+}
+
+.dt-table :deep(.v-table__wrapper > table) {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.dt-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  flex-wrap: nowrap;
+}
+
+.dt-action-btn {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+}
 </style>

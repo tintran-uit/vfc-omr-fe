@@ -260,25 +260,27 @@ onMounted(() => {
       </v-col>
       <v-col cols="12" md="6">
         <CardHeader :title="`${$t('user.assignNew')}: ${$t('user.churchNetwork')}`">
-          <div class="pa-4">
-            <ChurchNetworkSelectInput
-              v-model="draftNetworks"
-              multiple
-              chips
-              closable-chips
-              hide-details
-              :placeholder="$t('user.assignSelectPlaceholder')"
-            />
-            <div class="d-flex justify-end mt-3">
-              <v-btn
-                color="primary"
-                :disabled="!freshIds(draftNetworks, churchNetworks).length"
-                :loading="pending"
-                @click="saveAssignment('church_network', draftNetworks, churchNetworks, () => { draftNetworks = [] })"
-              >
-                {{ $t("save") }}
-              </v-btn>
+          <div class="d-flex align-start ga-3 pa-4">
+            <div class="assignment-inline__field">
+              <ChurchNetworkSelectInput
+                v-model="draftNetworks"
+                multiple
+                chips
+                closable-chips
+                chip-close-icon="$deleteOutline"
+                hide-details
+                :placeholder="$t('user.assignSelectPlaceholder')"
+              />
             </div>
+            <v-btn
+              class="assignment-inline__action"
+              color="primary"
+              :disabled="!freshIds(draftNetworks, churchNetworks).length"
+              :loading="pending"
+              @click="saveAssignment('church_network', draftNetworks, churchNetworks, () => { draftNetworks = [] })"
+            >
+              {{ $t("save") }}
+            </v-btn>
           </div>
         </CardHeader>
       </v-col>
@@ -295,25 +297,27 @@ onMounted(() => {
       </v-col>
       <v-col cols="12" md="6">
         <CardHeader :title="`${$t('user.assignNew')}: ${$t('user.geographicalRegion')}`">
-          <div class="pa-4">
-            <GeographicalRegionSelectInput
-              v-model="draftGeographical"
-              multiple
-              chips
-              closable-chips
-              hide-details
-              :placeholder="$t('user.assignSelectPlaceholder')"
-            />
-            <div class="d-flex justify-end mt-3">
-              <v-btn
-                color="primary"
-                :disabled="!freshIds(draftGeographical, geographicalRegions).length"
-                :loading="pending"
-                @click="saveAssignment('geographical_region', draftGeographical, geographicalRegions, () => { draftGeographical = [] })"
-              >
-                {{ $t("save") }}
-              </v-btn>
+          <div class="d-flex align-start ga-3 pa-4">
+            <div class="assignment-inline__field">
+              <GeographicalRegionSelectInput
+                v-model="draftGeographical"
+                multiple
+                chips
+                closable-chips
+                chip-close-icon="$deleteOutline"
+                hide-details
+                :placeholder="$t('user.assignSelectPlaceholder')"
+              />
             </div>
+            <v-btn
+              class="assignment-inline__action"
+              color="primary"
+              :disabled="!freshIds(draftGeographical, geographicalRegions).length"
+              :loading="pending"
+              @click="saveAssignment('geographical_region', draftGeographical, geographicalRegions, () => { draftGeographical = [] })"
+            >
+              {{ $t("save") }}
+            </v-btn>
           </div>
         </CardHeader>
       </v-col>
@@ -330,25 +334,27 @@ onMounted(() => {
       </v-col>
       <v-col cols="12" md="6">
         <CardHeader :title="`${$t('user.assignExclude')}: ${$t('user.geographicalRegion')}`">
-          <div class="pa-4">
-            <GeographicalRegionSelectInput
-              v-model="draftExcludedGeo"
-              multiple
-              chips
-              closable-chips
-              hide-details
-              :placeholder="$t('user.assignSelectPlaceholder')"
-            />
-            <div class="d-flex justify-end mt-3">
-              <v-btn
-                color="primary"
-                :disabled="!freshIds(draftExcludedGeo, excludedGeographical).length"
-                :loading="pending"
-                @click="saveExclusions('geographical_region', draftExcludedGeo, excludedGeographical, () => { draftExcludedGeo = [] })"
-              >
-                {{ $t("save") }}
-              </v-btn>
+          <div class="d-flex align-start ga-3 pa-4">
+            <div class="assignment-inline__field">
+              <GeographicalRegionSelectInput
+                v-model="draftExcludedGeo"
+                multiple
+                chips
+                closable-chips
+                chip-close-icon="$deleteOutline"
+                hide-details
+                :placeholder="$t('user.assignSelectPlaceholder')"
+              />
             </div>
+            <v-btn
+              class="assignment-inline__action"
+              color="primary"
+              :disabled="!freshIds(draftExcludedGeo, excludedGeographical).length"
+              :loading="pending"
+              @click="saveExclusions('geographical_region', draftExcludedGeo, excludedGeographical, () => { draftExcludedGeo = [] })"
+            >
+              {{ $t("save") }}
+            </v-btn>
           </div>
         </CardHeader>
       </v-col>
@@ -365,25 +371,27 @@ onMounted(() => {
       </v-col>
       <v-col cols="12" md="6">
         <CardHeader :title="`${$t('user.assignNew')}: ${$t('user.churchApostolicRegions')}`">
-          <div class="pa-4">
-            <ChurchRegionSelectInput
-              v-model="draftChurchRegions"
-              multiple
-              chips
-              closable-chips
-              hide-details
-              :placeholder="$t('user.assignSelectPlaceholder')"
-            />
-            <div class="d-flex justify-end mt-3">
-              <v-btn
-                color="primary"
-                :disabled="!freshIds(draftChurchRegions, churchRegions).length"
-                :loading="pending"
-                @click="saveAssignment('church_region', draftChurchRegions, churchRegions, () => { draftChurchRegions = [] })"
-              >
-                {{ $t("save") }}
-              </v-btn>
+          <div class="d-flex align-start ga-3 pa-4">
+            <div class="assignment-inline__field">
+              <ChurchRegionSelectInput
+                v-model="draftChurchRegions"
+                multiple
+                chips
+                closable-chips
+                chip-close-icon="$deleteOutline"
+                hide-details
+                :placeholder="$t('user.assignSelectPlaceholder')"
+              />
             </div>
+            <v-btn
+              class="assignment-inline__action"
+              color="primary"
+              :disabled="!freshIds(draftChurchRegions, churchRegions).length"
+              :loading="pending"
+              @click="saveAssignment('church_region', draftChurchRegions, churchRegions, () => { draftChurchRegions = [] })"
+            >
+              {{ $t("save") }}
+            </v-btn>
           </div>
         </CardHeader>
       </v-col>
@@ -400,25 +408,27 @@ onMounted(() => {
       </v-col>
       <v-col cols="12" md="6">
         <CardHeader :title="`${$t('user.assignExclude')}: ${$t('user.churchApostolicRegions')}`">
-          <div class="pa-4">
-            <ChurchRegionSelectInput
-              v-model="draftExcludedChurch"
-              multiple
-              chips
-              closable-chips
-              hide-details
-              :placeholder="$t('user.assignSelectPlaceholder')"
-            />
-            <div class="d-flex justify-end mt-3">
-              <v-btn
-                color="primary"
-                :disabled="!freshIds(draftExcludedChurch, excludedChurchRegions).length"
-                :loading="pending"
-                @click="saveExclusions('church_region', draftExcludedChurch, excludedChurchRegions, () => { draftExcludedChurch = [] })"
-              >
-                {{ $t("save") }}
-              </v-btn>
+          <div class="d-flex align-start ga-3 pa-4">
+            <div class="assignment-inline__field">
+              <ChurchRegionSelectInput
+                v-model="draftExcludedChurch"
+                multiple
+                chips
+                closable-chips
+                chip-close-icon="$deleteOutline"
+                hide-details
+                :placeholder="$t('user.assignSelectPlaceholder')"
+              />
             </div>
+            <v-btn
+              class="assignment-inline__action"
+              color="primary"
+              :disabled="!freshIds(draftExcludedChurch, excludedChurchRegions).length"
+              :loading="pending"
+              @click="saveExclusions('church_region', draftExcludedChurch, excludedChurchRegions, () => { draftExcludedChurch = [] })"
+            >
+              {{ $t("save") }}
+            </v-btn>
           </div>
         </CardHeader>
       </v-col>
@@ -435,25 +445,91 @@ onMounted(() => {
       </v-col>
       <v-col cols="12" md="6">
         <CardHeader :title="`${$t('user.assignNew')}: ${$t('user.languageRegion')}`">
-          <div class="pa-4">
-            <LanguageRegionSelectInput
-              v-model="draftLanguages"
-              multiple
-              chips
-              closable-chips
-              hide-details
-              :placeholder="$t('user.assignSelectPlaceholder')"
-            />
-            <div class="d-flex justify-end mt-3">
-              <v-btn
-                color="primary"
-                :disabled="!freshIds(draftLanguages, languageRegions).length"
-                :loading="pending"
-                @click="saveAssignment('language_region', draftLanguages, languageRegions, () => { draftLanguages = [] })"
-              >
-                {{ $t("save") }}
-              </v-btn>
+          <div class="d-flex align-start ga-3 pa-4">
+            <div class="assignment-inline__field">
+              <LanguageRegionSelectInput
+                v-model="draftLanguages"
+                multiple
+                chips
+                closable-chips
+                chip-close-icon="$deleteOutline"
+                hide-details
+                :placeholder="$t('user.assignSelectPlaceholder')"
+              />
             </div>
+            <v-btn
+              class="assignment-inline__action"
+              color="primary"
+              :disabled="!freshIds(draftLanguages, languageRegions).length"
+              :loading="pending"
+              @click="saveAssignment('language_region', draftLanguages, languageRegions, () => { draftLanguages = [] })"
+            >
+              {{ $t("save") }}
+            </v-btn>
+          </div>
+        </CardHeader>
+      </v-col>
+    </v-row>
+
+    <v-row class="mt-2">
+      <v-col cols="12" md="6">
+        <CardHeader :title="`${$t('user.assignOverseeing')}: ${$t('user.assignAssignedChurches')}`">
+          <AssignmentTable
+            :items="churches"
+            @remove="removeAssignment('church', $event)"
+          />
+        </CardHeader>
+      </v-col>
+      <v-col cols="12" md="6">
+        <CardHeader :title="`${$t('user.assignNew')}: ${$t('user.assignChurch')}`">
+          <div class="d-flex align-start ga-3 pa-4">
+            <div class="assignment-inline__field">
+              <v-autocomplete
+                v-model="draftChurches"
+                :items="churchOptions"
+                item-title="name"
+                item-value="id"
+                :loading="churchLoading"
+                :placeholder="$t('user.assignSelectPlaceholder')"
+                variant="outlined"
+                density="compact"
+                hide-details
+                multiple
+                chips
+                closable-chips
+                clearable
+                @update:search="onChurchSearch"
+              >
+                <template #chip="{ props: chipProps }">
+                  <v-chip
+                    v-bind="chipProps"
+                    close-icon="$deleteOutline"
+                  >
+                    <template #close>
+                      <v-tooltip :text="$t('user.assignRemove')">
+                        <template #activator="{ props: tooltipProps }">
+                          <v-icon
+                            v-bind="tooltipProps"
+                            icon="$deleteOutline"
+                            color="error"
+                            size="x-small"
+                          />
+                        </template>
+                      </v-tooltip>
+                    </template>
+                  </v-chip>
+                </template>
+              </v-autocomplete>
+            </div>
+            <v-btn
+              class="assignment-inline__action"
+              color="primary"
+              :disabled="!freshIds(draftChurches, churches).length"
+              :loading="pending"
+              @click="saveAssignment('church', draftChurches, churches, () => { draftChurches = [] })"
+            >
+              {{ $t("save") }}
+            </v-btn>
           </div>
         </CardHeader>
       </v-col>
@@ -472,7 +548,7 @@ onMounted(() => {
               <tr>
                 <th class="assignment-sort">{{ $t("user.assignSort") }}</th>
                 <th>{{ $t("user.labelName") }}</th>
-                <th class="text-end">{{ $t("user.assignRemove") }}</th>
+                <th class="text-end" />
               </tr>
             </thead>
             <tbody>
@@ -501,13 +577,18 @@ onMounted(() => {
                 </td>
                 <td>{{ item.name }}</td>
                 <td class="text-end">
-                  <v-btn
-                    icon="$delete"
-                    variant="text"
-                    size="small"
-                    color="error"
-                    @click="removeAssignment('overseer', item.id)"
-                  />
+                  <v-tooltip :text="$t('user.assignRemove')">
+                    <template #activator="{ props }">
+                      <v-btn
+                        v-bind="props"
+                        icon="$deleteOutline"
+                        variant="text"
+                        size="small"
+                        color="error"
+                        @click="removeAssignment('overseer', item.id)"
+                      />
+                    </template>
+                  </v-tooltip>
                 </td>
               </tr>
             </tbody>
@@ -526,76 +607,54 @@ onMounted(() => {
       </v-col>
       <v-col cols="12" md="6">
         <CardHeader :title="`${$t('user.assignNew')}: ${$t('user.assignAddOverseer')}`">
-          <div class="pa-4">
-            <v-autocomplete
-              v-model="draftOverseers"
-              :items="overseerOptions"
-              item-title="name"
-              item-value="id"
-              :loading="overseerLoading"
-              :placeholder="$t('user.assignSelectPlaceholder')"
-              variant="outlined"
-              density="compact"
-              hide-details
-              multiple
-              chips
-              closable-chips
-              clearable
-              @update:search="onOverseerSearch"
-            />
-            <div class="d-flex justify-end mt-3">
-              <v-btn
-                color="primary"
-                :disabled="!freshIds(draftOverseers, overseers).length"
-                :loading="pending"
-                @click="saveAssignment('overseer', draftOverseers, overseers, () => { draftOverseers = [] })"
+          <div class="d-flex align-start ga-3 pa-4">
+            <div class="assignment-inline__field">
+              <v-autocomplete
+                v-model="draftOverseers"
+                :items="overseerOptions"
+                item-title="name"
+                item-value="id"
+                :loading="overseerLoading"
+                :placeholder="$t('user.assignSelectPlaceholder')"
+                variant="outlined"
+                density="compact"
+                hide-details
+                multiple
+                chips
+                closable-chips
+                clearable
+                @update:search="onOverseerSearch"
               >
-                {{ $t("save") }}
-              </v-btn>
+                <template #chip="{ props: chipProps }">
+                  <v-chip
+                    v-bind="chipProps"
+                    close-icon="$deleteOutline"
+                  >
+                    <template #close>
+                      <v-tooltip :text="$t('user.assignRemove')">
+                        <template #activator="{ props: tooltipProps }">
+                          <v-icon
+                            v-bind="tooltipProps"
+                            icon="$deleteOutline"
+                            color="error"
+                            size="x-small"
+                          />
+                        </template>
+                      </v-tooltip>
+                    </template>
+                  </v-chip>
+                </template>
+              </v-autocomplete>
             </div>
-          </div>
-        </CardHeader>
-      </v-col>
-    </v-row>
-
-    <v-row class="mt-2">
-      <v-col cols="12" md="6">
-        <CardHeader :title="`${$t('user.assignOverseeing')}: ${$t('user.assignChurch')}`">
-          <AssignmentTable
-            :items="churches"
-            @remove="removeAssignment('church', $event)"
-          />
-        </CardHeader>
-      </v-col>
-      <v-col cols="12" md="6">
-        <CardHeader :title="`${$t('user.assignNew')}: ${$t('user.assignChurch')}`">
-          <div class="pa-4">
-            <v-autocomplete
-              v-model="draftChurches"
-              :items="churchOptions"
-              item-title="name"
-              item-value="id"
-              :loading="churchLoading"
-              :placeholder="$t('user.assignSelectPlaceholder')"
-              variant="outlined"
-              density="compact"
-              hide-details
-              multiple
-              chips
-              closable-chips
-              clearable
-              @update:search="onChurchSearch"
-            />
-            <div class="d-flex justify-end mt-3">
-              <v-btn
-                color="primary"
-                :disabled="!freshIds(draftChurches, churches).length"
-                :loading="pending"
-                @click="saveAssignment('church', draftChurches, churches, () => { draftChurches = [] })"
-              >
-                {{ $t("save") }}
-              </v-btn>
-            </div>
+            <v-btn
+              class="assignment-inline__action"
+              color="primary"
+              :disabled="!freshIds(draftOverseers, overseers).length"
+              :loading="pending"
+              @click="saveAssignment('overseer', draftOverseers, overseers, () => { draftOverseers = [] })"
+            >
+              {{ $t("save") }}
+            </v-btn>
           </div>
         </CardHeader>
       </v-col>
@@ -645,5 +704,17 @@ onMounted(() => {
 
 .assignment-sort__input {
   max-width: 84px;
+}
+
+/* Card "New Assignment": dropdown + nút Save nằm cùng một dòng (inline form) */
+.assignment-inline__field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.assignment-inline__action {
+  flex: 0 0 auto;
+  /* Căn giữa nút (36px) với field outlined compact (40px) */
+  margin-top: 2px;
 }
 </style>

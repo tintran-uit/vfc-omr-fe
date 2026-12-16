@@ -248,8 +248,21 @@ header {
 /* Cmd+P / in: các trang church planting — bỏ sidebar, header, footer, customizer */
 /* Chọn cả [data-app-print-stripped] (DashboardLayout) + class, tránh mất nốt khi devtools đổi class */
 @media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+
   .v-application.app-church-planting-route,
   .v-application[data-app-print-stripped='true'] {
+    /* Bỏ nền xám-xanh của theme (background #f2f4f7) để bản in không bị tint xanh */
+    background: #fff !important;
+    color: #000 !important;
+    --v-theme-background: 255, 255, 255 !important;
+    --v-theme-surface: 255, 255, 255 !important;
+    --v-theme-on-background: 0, 0, 0 !important;
+    --v-theme-on-surface: 0, 0, 0 !important;
+
     .v-navigation-drawer,
     .v-app-bar,
     .v-footer,

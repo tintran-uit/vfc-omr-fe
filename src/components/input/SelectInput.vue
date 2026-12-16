@@ -66,7 +66,20 @@ const resolvedLabel = computed(() => (props.label ? t(props.label) : undefined))
         <v-chip
           v-bind="chipProps"
           :close-icon="chipCloseIcon"
-        />
+        >
+          <template #close>
+            <v-tooltip :text="$t('user.assignRemove')">
+              <template #activator="{ props: tooltipProps }">
+                <v-icon
+                  v-bind="tooltipProps"
+                  :icon="chipCloseIcon"
+                  color="error"
+                  size="x-small"
+                />
+              </template>
+            </v-tooltip>
+          </template>
+        </v-chip>
       </template>
     </v-autocomplete>
 </template>

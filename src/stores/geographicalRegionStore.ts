@@ -11,6 +11,7 @@ export const useGeographicalRegionStore = defineStore('geographicalRegion', {
   actions: {
     async fetchForOptions(force = false) {
       if (this.loaded && !force) return
+      if (this.loading) return
       try {
         this.loading = true
         const {items} = await geographicalRegionService.getAll()
@@ -33,10 +34,6 @@ export const useGeographicalRegionStore = defineStore('geographicalRegion', {
   },
   getters: {
     asyncOptions(state) {
-      this.fetchForOptions();// @todo: remove this line to enable caching
-      // if (!state.loaded && !state.loading) {
-      //   this.fetchForOptions()
-      // }
       return state.options
     },
   }

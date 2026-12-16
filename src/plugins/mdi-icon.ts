@@ -20,6 +20,7 @@ import {
   mdiCamera,
   mdiInformationOutline,
   mdiDelete,
+  mdiDeleteOutline,
   mdiContentCopy,
   mdiArrowLeft,
   mdiAccountGroup,
@@ -86,6 +87,7 @@ export const icons = {
   camera: mdiCamera,
   informationOutline: mdiInformationOutline,
   delete: mdiDelete,
+  deleteOutline: mdiDeleteOutline,
   copy: mdiContentCopy,
   arrowLeft: mdiArrowLeft,
 

@@ -317,12 +317,6 @@ const MainRoutes = {
       meta: { permissions: ["church-planting.create"], title: "churchPlantingProjection.addTitle" },
     },
     {
-      name: "PlantingProjectionPrintSimple",
-      path: "planting-projections/print",
-      component: () => import("@/views/planting-projections/PrintSimple.vue"),
-      meta: { permissions: ["church-planting.print"], title: "churchPlantingProjection.printTitleSimple" },
-    },
-    {
       name: "PlantingProjectionPrintPreview",
       path: "planting-projections/print/preview",
       component: () => import("@/views/planting-projections/PrintPreviewSteps.vue"),

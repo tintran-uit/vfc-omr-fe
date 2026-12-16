@@ -103,14 +103,14 @@ const isTextAction = (action: string) => props.textActions.includes(action)
 const actionLabel = (action: string) =>
   t(props.actionTitles[action] || DEFAULT_ACTION_TITLES[action] || action)
 
-const ACTION_BTN_PX = 32
+const ACTION_BTN_PX = 26
 const ACTION_TEXT_PX = 220
-const ACTION_GAP_PX = 4
-const ACTION_PAD_PX = 16
+const ACTION_GAP_PX = 2
+const ACTION_PAD_PX = 24
 
 const actionsColWidth = computed(() => {
   const actions = props.enabledActions ?? []
-  if (actions.length <= 0) return '16px'
+  if (actions.length <= 0) return '24px'
   const textCount = actions.filter((action) => props.textActions.includes(action)).length
   const iconCount = actions.length - textCount
   const width = textCount * ACTION_TEXT_PX + iconCount * ACTION_BTN_PX + Math.max(actions.length - 1, 0) * ACTION_GAP_PX + ACTION_PAD_PX
@@ -118,7 +118,7 @@ const actionsColWidth = computed(() => {
 })
 
 const getColWidthPx = (key: string) => {
-  if (key === 'id') return '72px'
+  if (key === 'id') return '64px'
   if (key === 'avatar') return '72px'
   if (key === 'pic') return '112px'
   if (key === 'actions') return actionsColWidth.value
@@ -403,7 +403,7 @@ onMounted(() => {
               
               <v-tooltip :text="$t('dataTable.buttonDeleteTitle')">
                 <template #activator="{ props }">
-                  <v-btn v-bind="props" class="dt-action-btn" icon="$delete" variant="text" size="small" color="error" @click="handleActionDelete(item)" v-if="enabledActions.includes('delete')" />
+                  <v-btn v-bind="props" class="dt-action-btn" icon="$deleteOutline" variant="text" size="small" color="error" @click="handleActionDelete(item)" v-if="enabledActions.includes('delete')" />
                 </template>
               </v-tooltip>
               
@@ -578,9 +578,15 @@ onMounted(() => {
 
 /* keep ID small + readable */
 .dt-col--id {
-  width: 72px;
-  max-width: 72px;
+  width: 64px;
+  max-width: 64px;
   white-space: nowrap;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+.dt-col--id .d-flex > span {
+  margin-right: 4px !important;
 }
 
 /* avatar column: just wide enough for the small photo */
@@ -599,7 +605,7 @@ onMounted(() => {
 
 .dt-col--actions {
   white-space: nowrap;
-  padding: 2px 8px !important;
+  padding: 2px 12px !important;
 }
 
 /* compact columns — leave remaining width to name */
@@ -650,8 +656,9 @@ onMounted(() => {
 .dt-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   width: max-content;
+  flex-wrap: nowrap;
 }
 
 /* Rows-per-page selector in the table footer */
@@ -760,9 +767,9 @@ onMounted(() => {
 }
 
 .dt-action-btn {
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
 }
 
 .dt-action-text {
