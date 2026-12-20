@@ -175,6 +175,12 @@
     "success": "パスワードが正常にリセットされました。新しいパスワードでログインしてください。",
     "invalidToken": "このパスワードリセットリンクは無効か期限切れです。新しいリンクをリクエストしてください。"
   },
+  "consent": {
+    "accept": "同意する",
+    "retry": "再試行",
+    "loadError": "同意ポリシーを読み込めませんでした。",
+    "acceptError": "同意を保存できませんでした。もう一度お試しください。"
+  },
   "dashboardMenu": {
     "monthlyData": "月次データ",
     "editChurch": "教会を編集",
@@ -1037,6 +1043,7 @@
   },
   "pageTitle": {
     "login": "ログイン",
+    "consent": "同意",
     "forgotPassword": "パスワードをお忘れですか",
     "resetPassword": "パスワードのリセット",
     "test": "テストページ",

@@ -5,6 +5,26 @@ import { ROLE_ADMIN, ROLE_OVERSEER, ROLE_PASTOR_LEADER, ROLE_SUPER_ADMIN } from 
 import { clearSessionAndGoLogin, IMPERSONATOR_TOKEN_KEY } from '@/utils/session';
 import { markUserActivity } from '@/services/idleLogoutService';
 import { usePastorChurchStore } from '@/stores/pastorChurchStore';
+import type { ConsentInfo } from '@/types/consent';
+
+function readStoredConsent(): ConsentInfo | null {
+  try {
+    const raw = localStorage.getItem('consent');
+    return raw ? (JSON.parse(raw) as ConsentInfo) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Thông tin user tối thiểu từ response login (dùng khi /users/me bị chặn bởi consent). */
+function loginUserFallback(user: unknown): Record<string, unknown> {
+  const data = user && typeof user === 'object' ? (user as Record<string, unknown>) : {};
+  return {
+    name: data.name ?? null,
+    first_name: data.name ?? null,
+    role: { id: data.role_id ?? null, name: data.roles ?? null },
+  };
+}
 const pastorLeaderPermissions = [
   'user.read',
   'user.create',
@@ -149,29 +169,73 @@ export const useAuthStore = defineStore('auth', {
       user,
       token: localStorage.getItem('token') || null,
       impersonatorToken: localStorage.getItem(IMPERSONATOR_TOKEN_KEY) || null,
+      consent: readStoredConsent(),
       returnUrl: null,
       permissions,
       role: null,
     };
   },
   actions: {
-    async login(username: string, password: string) {
-      const user = await authService.login(username, password);
+    setConsent(consent: ConsentInfo | null) {
+      this.consent = consent && typeof consent === 'object' ? consent : null;
+      if (this.consent) {
+        localStorage.setItem('consent', JSON.stringify(this.consent));
+      } else {
+        localStorage.removeItem('consent');
+      }
+    },
+    /** Tải lại profile hiện tại (vd sau khi accept consent nếu trước đó /users/me bị chặn). */
+    async refreshProfile() {
+      try {
+        const fullyUserData = await authService.getMe();
+        localStorage.setItem('user', JSON.stringify(fullyUserData));
+        this.user = fullyUserData;
 
-      this.token = user.token;
+        this.permissions = permissionsForRole(this.user?.role?.id);
+        localStorage.setItem('permissions', JSON.stringify(this.permissions));
+      } catch (error) {
+        console.error(error);
+      }
+    },
+    async login(username: string, password: string) {
+      const response = await authService.login(username, password);
+      // API có thể trả envelope `{ success, data: { token, consent, user }, message }`
+      // hoặc token ở top-level (response cũ).
+      const payload = ((response as { data?: unknown } | null)?.data ?? response ?? {}) as Record<string, unknown>;
+      const token = (payload.token ?? (response as { token?: unknown } | null)?.token) as string;
+      const consent = (payload.consent ?? (response as { consent?: unknown } | null)?.consent ?? null) as ConsentInfo | null;
+      if (!token) {
+        throw new Error('Login failed');
+      }
+
+      this.token = token;
       this.impersonatorToken = null;
 
-      localStorage.setItem('token', user.token);
+      localStorage.setItem('token', token);
       localStorage.removeItem(IMPERSONATOR_TOKEN_KEY);
       markUserActivity(true);
-      // localStorage.setItem('user', JSON.stringify(user));
+      this.setConsent(consent);
 
-      const fullyUserData = await authService.getMe();
+      let fullyUserData: Record<string, unknown> | null = null;
+      try {
+        fullyUserData = (await authService.getMe()) as Record<string, unknown> | null;
+      } catch (error) {
+        // Chưa consent có thể bị server chặn /users/me → vẫn cho sang trang consent
+        // với thông tin tối thiểu từ response login.
+        if (!this.requiresConsent) throw error;
+        fullyUserData = loginUserFallback(payload.user);
+      }
       localStorage.setItem('user', JSON.stringify(fullyUserData));
       this.user = fullyUserData;
 
       this.permissions = permissionsForRole(this.user?.role?.id);
       localStorage.setItem('permissions', JSON.stringify(this.permissions));
+
+      // Bắt buộc chấp thuận consent trước khi sử dụng hệ thống
+      if (this.requiresConsent) {
+        router.push({ name: 'Consent' });
+        return;
+      }
 
       import('@/services/firebaseMessagingService').then(({ ensureWebPush }) => {
         ensureWebPush();
@@ -184,6 +248,7 @@ export const useAuthStore = defineStore('auth', {
       this.token = token;
       localStorage.setItem('token', token);
       markUserActivity(true);
+      this.setConsent(null);
 
       const fullyUserData = await authService.getMe();
       localStorage.setItem('user', JSON.stringify(fullyUserData));
@@ -205,7 +270,9 @@ export const useAuthStore = defineStore('auth', {
       }
 
       await this.applyToken(result.token);
-      router.push({ name: 'Dashboard' });
+      const consent = (result.consent ?? null) as ConsentInfo | null;
+      if (consent) this.setConsent(consent);
+      router.push(this.requiresConsent ? { name: 'Consent' } : { name: 'Dashboard' });
     },
     async switchBack() {
       const adminToken = this.impersonatorToken;
@@ -221,6 +288,7 @@ export const useAuthStore = defineStore('auth', {
       this.user = null;
       this.token = null;
       this.impersonatorToken = null;
+      this.consent = null;
       this.permissions = []
       this.returnUrl = null;
       usePastorChurchStore().clearSelectedChurchId();
@@ -249,6 +317,8 @@ export const useAuthStore = defineStore('auth', {
     // }
   },
   getters: {
+    /** true khi người dùng bắt buộc phải chấp thuận consent mới được dùng hệ thống */
+    requiresConsent: (state) => state.consent?.required === true,
     fullName: (state) => {
       return [state.user?.first_name, state.user?.last_name]
         .filter(Boolean)

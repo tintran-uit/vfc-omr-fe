@@ -184,6 +184,12 @@
     "success": "Tu contraseña se restableció correctamente. Inicia sesión con tu nueva contraseña.",
     "invalidToken": "Este enlace para restablecer la contraseña no es válido o ha caducado. Solicita uno nuevo."
   },
+  "consent": {
+    "accept": "Aceptar",
+    "retry": "Reintentar",
+    "loadError": "No se pudo cargar la política de consentimiento.",
+    "acceptError": "No se pudo guardar su consentimiento. Inténtelo de nuevo."
+  },
   "dashboardMenu": {
     "monthlyData": "Datos mensuales",
     "editChurch": "Editar iglesia",
@@ -1037,6 +1043,7 @@
   },
   "pageTitle": {
     "login": "Iniciar sesión",
+    "consent": "Consentimiento",
     "forgotPassword": "¿Olvidaste tu contraseña?",
     "resetPassword": "Restablecer contraseña",
     "test": "Página de prueba",

@@ -181,6 +181,12 @@
     "success": "Sua senha foi redefinida com sucesso. Faça login com sua nova senha.",
     "invalidToken": "Este link de redefinição de senha é inválido ou expirou. Solicite um novo."
   },
+  "consent": {
+    "accept": "Aceitar",
+    "retry": "Tentar novamente",
+    "loadError": "Não foi possível carregar a política de consentimento.",
+    "acceptError": "Não foi possível salvar seu consentimento. Tente novamente."
+  },
   "dashboardMenu": {
     "monthlyData": "Dados Mensais",
     "editChurch": "Editar Igreja",
@@ -1037,6 +1043,7 @@
   },
   "pageTitle": {
     "login": "Login",
+    "consent": "Consentimento",
     "forgotPassword": "Esqueceu sua senha?",
     "resetPassword": "Redefinir senha",
     "test": "Página de Teste",

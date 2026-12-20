@@ -191,6 +191,7 @@ instance.interceptors.response.use(
                 authStore.user = null;
                 authStore.token = null;
                 authStore.impersonatorToken = null;
+                authStore.consent = null;
                 authStore.permissions = [];
                 authStore.returnUrl = null;
               } catch {

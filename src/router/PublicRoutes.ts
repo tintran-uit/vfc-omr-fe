@@ -28,6 +28,12 @@ const PublicRoutes = {
       component: () => import('@/views/authentication/ResetPasswordPage.vue'),
       meta: { title: 'pageTitle.resetPassword' }
     },
+    {
+      name: 'Consent',
+      path: 'consent',
+      component: () => import('@/views/authentication/ConsentPage.vue'),
+      meta: { title: 'pageTitle.consent' }
+    },
     // {
     //   name: 'Under Construction',
     //   path: '/construction',

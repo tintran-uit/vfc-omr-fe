@@ -175,6 +175,12 @@
     "success": "您的密码已成功重置。请使用新密码登录。",
     "invalidToken": "此密码重置链接无效或已过期。请重新申请。"
   },
+  "consent": {
+    "accept": "接受",
+    "retry": "重试",
+    "loadError": "无法加载同意政策。",
+    "acceptError": "无法保存您的同意，请重试。"
+  },
   "dashboardMenu": {
     "monthlyData": "每月数据",
     "editChurch": "编辑教会",
@@ -1037,6 +1043,7 @@
   },
   "pageTitle": {
     "login": "登录",
+    "consent": "同意书",
     "forgotPassword": "忘记密码",
     "resetPassword": "重置密码",
     "test": "测试页面",

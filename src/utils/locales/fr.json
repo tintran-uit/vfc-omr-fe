@@ -184,6 +184,12 @@
     "success": "Votre mot de passe a été réinitialisé avec succès. Veuillez vous connecter avec votre nouveau mot de passe.",
     "invalidToken": "Ce lien de réinitialisation du mot de passe est invalide ou a expiré. Veuillez en demander un nouveau."
   },
+  "consent": {
+    "accept": "Accepter",
+    "retry": "Réessayer",
+    "loadError": "Impossible de charger la politique de consentement.",
+    "acceptError": "Impossible d'enregistrer votre consentement. Veuillez réessayer."
+  },
   "dashboardMenu": {
     "monthlyData": "Données mensuelles",
     "editChurch": "Modifier l’église",
@@ -1037,6 +1043,7 @@
   },
   "pageTitle": {
     "login": "Connexion",
+    "consent": "Consentement",
     "forgotPassword": "Mot de passe oublié",
     "resetPassword": "Réinitialiser le mot de passe",
     "test": "Page de test",

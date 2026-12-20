@@ -11,6 +11,7 @@ export function clearSessionAndGoLogin() {
   localStorage.removeItem('user');
   localStorage.removeItem('token');
   localStorage.removeItem('permissions');
+  localStorage.removeItem('consent');
   localStorage.removeItem('last_activity_at');
   localStorage.removeItem(IMPERSONATOR_TOKEN_KEY);
 

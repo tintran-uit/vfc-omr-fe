@@ -61,7 +61,22 @@ router.beforeEach((to, from, next) => {
     return next('/auth/login');
   }
 
+  // Bắt buộc chấp thuận consent trước khi sử dụng hệ thống
+  const consentRequired = isLoggedIn && authStore.requiresConsent;
+
+  if (consentRequired && to.name !== 'Consent') {
+    return next({ name: 'Consent' });
+  }
+
+  if (!isLoggedIn && to.name === 'Consent') {
+    return next('/auth/login');
+  }
+
   if (isLoggedIn && to.name === 'Login') {
+    return next({ name: 'Dashboard' });
+  }
+
+  if (isLoggedIn && !consentRequired && to.name === 'Consent') {
     return next({ name: 'Dashboard' });
   }
 

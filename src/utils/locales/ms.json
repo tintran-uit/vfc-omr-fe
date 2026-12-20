@@ -175,6 +175,12 @@
     "success": "Kata laluan anda telah berjaya ditetapkan semula. Sila log masuk dengan kata laluan baharu anda.",
     "invalidToken": "Pautan tetapan semula kata laluan ini tidak sah atau telah tamat tempoh. Sila minta pautan baharu."
   },
+  "consent": {
+    "accept": "Terima",
+    "retry": "Cuba lagi",
+    "loadError": "Tidak dapat memuatkan dasar persetujuan.",
+    "acceptError": "Tidak dapat menyimpan persetujuan anda. Sila cuba lagi."
+  },
   "dashboardMenu": {
     "monthlyData": "Data Bulanan",
     "editChurch": "Sunting Gereja",
@@ -1037,6 +1043,7 @@
   },
   "pageTitle": {
     "login": "Log Masuk",
+    "consent": "Persetujuan",
     "forgotPassword": "Lupa Kata Laluan",
     "resetPassword": "Tetapkan Semula Kata Laluan",
     "test": "Halaman Ujian",

@@ -184,6 +184,12 @@
     "success": "Your password has been reset successfully. Please sign in with your new password.",
     "invalidToken": "This password reset link is invalid or has expired. Please request a new one."
   },
+  "consent": {
+    "accept": "Accept",
+    "retry": "Retry",
+    "loadError": "Could not load the consent policy.",
+    "acceptError": "Could not save your consent. Please try again."
+  },
   "dashboardMenu": {
     "monthlyData": "Add Monthly Data",
     "editChurch": "Edit Church",
@@ -1149,6 +1155,7 @@
   },
   "pageTitle": {
     "login": "Login",
+    "consent": "Consent",
     "forgotPassword": "Forgot Password",
     "resetPassword": "Reset Password",
     "test": "Test Page",

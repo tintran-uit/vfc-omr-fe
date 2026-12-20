@@ -79,6 +79,7 @@ async function fetchNdjsonStream(path: string, options?: NdjsonStreamOptions): P
             const authStore = useAuthStore();
             authStore.user = null;
             authStore.token = null;
+            authStore.consent = null;
             authStore.permissions = [];
             authStore.returnUrl = null;
           } catch {
