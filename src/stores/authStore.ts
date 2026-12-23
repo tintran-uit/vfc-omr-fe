@@ -111,6 +111,10 @@ const adminPermissions = [
   'faq.update',
   'faq.delete',
 
+  'resource.create',
+  'resource.update',
+  'resource.delete',
+
   'relating.request-info',
 
   'event-types.read',

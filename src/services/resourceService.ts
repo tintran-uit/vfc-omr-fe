@@ -37,6 +37,42 @@ export type ResourceDetail = ResourceNode & {
   children?: ResourceNode[];
 };
 
+export type ResourceFormat = {
+  id: number;
+  name: string;
+  description?: string | null;
+};
+
+export type ResourcePayload = {
+  name: string;
+  parent_id?: number | null;
+  short_description?: string;
+  graphic_path?: string;
+  available_languages?: string[];
+  sort_order?: number;
+  file_ids?: number[];
+  child_ids?: number[];
+};
+
+export type UploadResourceFilePayload = {
+  file: File;
+  resource_id: number;
+  format_id: number;
+  part_no: number;
+  is_ai_translated: number | boolean;
+  lang: string;
+};
+
+export type UpdateResourceFilePayload = {
+  filename: string;
+  part_no: number;
+  lang: string;
+  is_ai_translated: boolean;
+};
+
+export type ResourceFileOrder = { file_id: number; sort_order: number };
+export type ResourceChildOrder = { resource_id: number; sort_order: number };
+
 type ListParams = {
   name?: string;
   root_only?: boolean;
@@ -95,5 +131,67 @@ export const resourceService = {
     }
 
     return trail;
+  },
+
+  // ------------------------------ Admin ------------------------------
+
+  /** `GET /resources/formats` — danh sách format file (Transcript, Audio, Powerpoint...). */
+  async listFormats(showLoading = false) {
+    const raw = await apiClient.get("/resources/formats", {}, showLoading, true);
+    const data = unwrapData<ResourceFormat[]>(raw);
+    return Array.isArray(data) ? data : [];
+  },
+
+  /** `POST /resources` — tạo resource mới. */
+  async create(payload: ResourcePayload) {
+    const raw = await apiClient.post("/resources", payload);
+    return unwrapData<ResourceDetail>(raw);
+  },
+
+  /** `PATCH /resources/:id` — cập nhật resource. */
+  async update(id: number | string, payload: ResourcePayload) {
+    const raw = await apiClient.patch(`/resources/${id}`, payload);
+    return unwrapData<ResourceDetail>(raw);
+  },
+
+  /** `DELETE /resources/:id` — xoá resource. */
+  async remove(id: number | string) {
+    return await apiClient.del(`/resources/${id}`, {});
+  },
+
+  /** `POST /resources/files/upload` — multipart/form-data. */
+  async uploadFile(payload: UploadResourceFilePayload) {
+    const formData = new FormData();
+    formData.append("file", payload.file);
+    formData.append("resource_id", String(payload.resource_id));
+    formData.append("format_id", String(payload.format_id));
+    formData.append("part_no", String(payload.part_no));
+    formData.append("is_ai_translated", String(payload.is_ai_translated));
+    formData.append("lang", payload.lang);
+    return await apiClient.postFormData("/resources/files/upload", formData);
+  },
+
+  /** `PATCH /resources/files/:id` — sửa thông tin file. */
+  async updateFile(fileId: number | string, payload: UpdateResourceFilePayload) {
+    return await apiClient.patch(`/resources/files/${fileId}`, payload);
+  },
+
+  /** `DELETE /resources/files/:id` — xoá file. */
+  async deleteFile(fileId: number | string) {
+    return await apiClient.del(`/resources/files/${fileId}`, {});
+  },
+
+  /** `PUT /resources/:id/files/reorder` — sắp xếp file trong resource. */
+  async reorderFiles(resourceId: number | string, orders: ResourceFileOrder[]) {
+    return await apiClient.put(`/resources/${resourceId}/files/reorder`, {
+      file_orders: orders,
+    });
+  },
+
+  /** `PUT /resources/:id/children/reorder` — sắp xếp resource con. */
+  async reorderChildren(resourceId: number | string, orders: ResourceChildOrder[]) {
+    return await apiClient.put(`/resources/${resourceId}/children/reorder`, {
+      child_orders: orders,
+    });
   },
 };
