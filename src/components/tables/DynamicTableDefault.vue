@@ -18,7 +18,7 @@ let disableCb = null
 const props = withDefaults(
   defineProps<{
     items: unknown[],
-    headers: Array<{ key: string; title: string; sortable?: boolean; removable?: boolean }>,
+    headers: Array<{ key: string; title: string; sortable?: boolean; removable?: boolean; width?: string }>,
     // itemsPerPage?: number,
     // totalPages?: number,
     totalItems?: number,
@@ -118,6 +118,9 @@ const actionsColWidth = computed(() => {
 })
 
 const getColWidthPx = (key: string) => {
+  // Per-table override từ schema: `{ key: '...', width: '120px' }`
+  const header = props.headers?.find((h) => h.key === key)
+  if (header?.width) return header.width
   if (key === 'id') return '64px'
   if (key === 'avatar') return '72px'
   if (key === 'pic') return '112px'
@@ -663,8 +666,8 @@ onMounted(() => {
 
 /* Rows-per-page selector in the table footer */
 .dt-rows-per-page {
-  width: 76px;
-  max-width: 76px;
+  width: 74px;
+  max-width: 74px;
   flex: 0 0 auto;
 }
 
@@ -674,11 +677,18 @@ onMounted(() => {
   line-height: 1.2;
 }
 
+/* Hai block (rows-per-page & counter + pager) cùng chiều cao để thẳng hàng */
+.dt-table-footer > div {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+}
+
 .dt-footer-counter,
 .dt-table-footer > div > span {
   display: inline-flex;
   align-items: center;
-  height: 30px;
+  height: 32px;
   line-height: 1;
 }
 
@@ -691,6 +701,8 @@ onMounted(() => {
 .dt-pagination :deep(.v-pagination__list) {
   width: auto;
   align-items: center;
+  margin: 0;
+  padding: 0;
 }
 
 /* li wraps an inline-flex button → without display:flex it adds baseline gap
@@ -753,13 +765,19 @@ onMounted(() => {
 }
 
 .dt-rows-per-page :deep(.v-field__input) {
-  min-height: 30px;
+  min-height: 32px;
   padding-top: 0;
   padding-bottom: 0;
 }
 
 .dt-rows-per-page :deep(.v-field) {
-  --v-input-control-height: 30px;
+  --v-input-control-height: 32px;
+  --v-field-padding-start: 10px;
+  --v-field-padding-end: 2px;
+}
+
+.dt-rows-per-page :deep(.v-field__append-inner) {
+  padding-inline-start: 0;
 }
 
 .dt-rows-per-page :deep(.v-select__selection-text) {

@@ -175,6 +175,10 @@
     "success": "您的密码已成功重置。请使用新密码登录。",
     "invalidToken": "此密码重置链接无效或已过期。请重新申请。"
   },
+  "phone": {
+    "selectCountry": "选择国家/地区代码",
+    "searchCountry": "搜索国家或区号"
+  },
   "consent": {
     "accept": "接受",
     "retry": "重试",
@@ -339,8 +343,7 @@
     "goalGrowingText": "增长的教会"
   },
   "user": {
-    "listTitle": "用户列表",
-    "listTitlePastorLeader": "牧者 / 领袖列表",
+    "listTitle": "牧师 / 领袖列表",
     "switchUserConfirm": "确定要切换到 {name} 吗？",
     "addTitle": "新增用户",
     "editTitle": "编辑用户 #{id}",
@@ -496,6 +499,7 @@
     "infoGeographicalRegion": "世界划分为地理宣教区域、国家、地缘政治区域、行政区、省、县、次县等。请先选择您的国家，或该国境内可用的地理子类别。",
     "infoLanguageRegion": "某地理区域通用的语言，可能与教会聚会使用的语言不同。",
     "infoSensitiveNation": "该国家是否普遍反对基督教活动？",
+    "infoIsMsc": "多场聚会教会（MSC）是指一间教会在不同时间、不同地点或不同语言举行两场或以上聚会的教会。",
     "infoCurrency": "请选择所使用的货币。",
     "infoPhoto": "教会会众照片，16:9 比例，最大 5MB。",
     "infoServiceVenue": "教会聚会所使用的场地类型。",

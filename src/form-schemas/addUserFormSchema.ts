@@ -111,6 +111,7 @@ export const createFormSchema = () => ({
         {
             label: 'user.labelMobilePhone',
             name: 'mobile_phone',
+            type: 'PhoneInput',
         },
         {
             label: 'user.labelCredentials',

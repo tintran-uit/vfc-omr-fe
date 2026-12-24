@@ -488,6 +488,14 @@ const openFieldHelp = (field: Record<string, any>) => {
                 v-bind="fieldAttrs(field)"
                 :id="`field-${field.name}-${index}`"
               />
+                <PhoneInput
+                  v-else-if="field.type === 'PhoneInput'"
+                  :rules="resolveRules(field, formData)"
+                  v-model="virtualModelValue[field.accessKey]"
+                  v-bind="fieldAttrs(field)"
+                  :placeholder="field?.placeholder ? $t(field.placeholder) : ''"
+                  :id="`field-${field.name}-${index}`"
+                />
                 <TextareaInput
                   v-else-if="field.type === 'TextareaInput'"
                   :rules="resolveRules(field)"

@@ -184,6 +184,10 @@
     "success": "Your password has been reset successfully. Please sign in with your new password.",
     "invalidToken": "This password reset link is invalid or has expired. Please request a new one."
   },
+  "phone": {
+    "selectCountry": "Select country code",
+    "searchCountry": "Search country or code"
+  },
   "consent": {
     "accept": "Accept",
     "retry": "Retry",
@@ -358,8 +362,7 @@
     "goalGrowingText": "Churches Growing"
   },
   "user": {
-    "listTitle": "List of Users",
-    "listTitlePastorLeader": "List of Pastors / Leaders",
+    "listTitle": "List of Pastor / Leaders",
     "switchUserConfirm": "Are you sure you want to switch to {name}?",
     "addTitle": "Add New Pastor / Leader",
     "editTitle": "Edit Pastor / Leader #{id}",
@@ -519,14 +522,15 @@
     "infoGeographicalRegion": "The world is divided up into Geographic Missions Regions, Nations, Geo-political Regions, Divisions, Provinces, Counties, sub-counties etc. Initially select your Nation, or a geographic sub category within that Nation, if one is available.",
     "infoLanguageRegion": "The Language shared by a Geographic Region. It may or may not be the Language spoken in the Church Service.",
     "infoSensitiveNation": "Is this nation generally opposed to Christian activities?",
-    "infoCurrency": "Select the monetary currency used",
+    "infoIsMsc": "Multi Service Church is if a Church has two or more Church Services, at another time, another location, or another language.",
+    "infoCurrency": "Select the monetary currency used by that church",
     "infoPhoto": "A photo of the church congregation, 16:9 format, a max file size of 5 MB.",
     "infoServiceVenue": "The kind of property that you are meeting in.",
-    "infoWebsite": "The Church's Website URL.",
-    "infoFacebook": "The Church's Facebook URL.",
-    "infoTwitter": "The Church's Twitter account link.",
-    "infoInstagram": "The Church's Instagram account link.",
-    "infoDateOfBirth": "The date of the first Service.",
+    "infoWebsite": "The Church's Website URL",
+    "infoFacebook": "The Church's Facebook URL",
+    "infoTwitter": "The Church's X (Twitter) URL",
+    "infoInstagram": "The Church's Instagram URL",
+    "infoDateOfBirth": "The date of the first Service",
     "phShortName": "i.e. VFC-NewLyn",
     "phName": "i.e Victory Family Centre – New Lynn",
     "sensitiveNation": "Sensitive Nation?",

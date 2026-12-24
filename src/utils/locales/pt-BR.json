@@ -181,6 +181,10 @@
     "success": "Sua senha foi redefinida com sucesso. Faça login com sua nova senha.",
     "invalidToken": "Este link de redefinição de senha é inválido ou expirou. Solicite um novo."
   },
+  "phone": {
+    "selectCountry": "Selecionar código do país",
+    "searchCountry": "Pesquisar país ou código"
+  },
   "consent": {
     "accept": "Aceitar",
     "retry": "Tentar novamente",
@@ -345,8 +349,7 @@
     "goalGrowingText": "Igrejas em crescimento"
   },
   "user": {
-    "listTitle": "Lista de Usuários",
-    "listTitlePastorLeader": "Lista de Pastores / Líderes",
+    "listTitle": "Lista de Pastores / Líderes",
     "switchUserConfirm": "Tem certeza de que deseja alternar para {name}?",
     "addTitle": "Adicionar Novo Usuário",
     "editTitle": "Editar Usuário #{id}",
@@ -502,6 +505,7 @@
     "infoGeographicalRegion": "O mundo está dividido em Regiões de Missão Geográfica, Nações, Regiões Geopolíticas, Divisões, Províncias, Condados, subcondados, etc. Selecione inicialmente sua Nação, ou uma subcategoria geográfica dentro dessa Nação, se estiver disponível.",
     "infoLanguageRegion": "O idioma compartilhado por uma região geográfica. Pode ou não ser o idioma usado no culto.",
     "infoSensitiveNation": "Esta nação é geralmente contrária às atividades cristãs?",
+    "infoIsMsc": "Igreja Multi-Serviços (MSC) é quando uma igreja tem dois ou mais cultos, em outro horário, outro local ou outro idioma.",
     "infoCurrency": "Selecione a moeda utilizada localmente.",
     "infoPhoto": "Foto da congregação, formato 16:9, tamanho máximo de 5 MB.",
     "infoServiceVenue": "Tipo de local onde a igreja se reúne.",

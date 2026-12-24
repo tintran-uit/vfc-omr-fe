@@ -680,6 +680,15 @@ watch(
                   :placeholder="field?.placeholder ? $t(field.placeholder) : ''"
                   :id="`field-${field.name}-${index}`"
                 />
+                <PhoneInput
+                  v-else-if="field.type === 'PhoneInput'"
+                  :rules="resolveRules(field, formData)"
+                  v-model="field.modelValue.value"
+                  v-bind="fieldAttrs(field)"
+                  :readonly="!!field.readonly"
+                  :placeholder="field?.placeholder ? $t(field.placeholder) : ''"
+                  :id="`field-${field.name}-${index}`"
+                />
                 <TextareaInput
                   v-else-if="field.type === 'TextareaInput'"
                   :rules="resolveRules(field, formData)"

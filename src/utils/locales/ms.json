@@ -175,6 +175,10 @@
     "success": "Kata laluan anda telah berjaya ditetapkan semula. Sila log masuk dengan kata laluan baharu anda.",
     "invalidToken": "Pautan tetapan semula kata laluan ini tidak sah atau telah tamat tempoh. Sila minta pautan baharu."
   },
+  "phone": {
+    "selectCountry": "Pilih kod negara",
+    "searchCountry": "Cari negara atau kod"
+  },
   "consent": {
     "accept": "Terima",
     "retry": "Cuba lagi",
@@ -339,8 +343,7 @@
     "goalGrowingText": "Gereja Berkembang"
   },
   "user": {
-    "listTitle": "Senarai Pengguna",
-    "listTitlePastorLeader": "Senarai Pastor / Pemimpin",
+    "listTitle": "Senarai Pastor / Pemimpin",
     "switchUserConfirm": "Adakah anda pasti mahu menukar kepada {name}?",
     "addTitle": "Tambah Pengguna Baharu",
     "editTitle": "Sunting Pengguna #{id}",
@@ -496,6 +499,7 @@
     "infoGeographicalRegion": "Dunia dibahagikan kepada Wilayah Misi Geografi, Negara, Wilayah Geopolitik, Bahagian, Wilayah, Provinsi, Daerah dan sebagainya. Pilih Negara anda terlebih dahulu, atau sub-kategori geografi di dalam negara itu, jika ada.",
     "infoLanguageRegion": "Bahasa yang dikongsi dalam sesuatu Wilayah Geografi. Ia mungkin berbeza daripada bahasa ibadah gereja.",
     "infoSensitiveNation": "Adakah negara ini secara umum menentang aktiviti Kristian?",
+    "infoIsMsc": "Gereja Pelbagai Perkhidmatan (MSC) ialah gereja yang mempunyai dua atau lebih perkhidmatan gereja, pada masa lain, lokasi lain atau bahasa lain.",
     "infoCurrency": "Pilih mata wang yang digunakan",
     "infoPhoto": "Foto jemaat gereja, format 16:9, saiz maksimum 5 MB.",
     "infoServiceVenue": "Jenis premis tempat ibadah diadakan.",

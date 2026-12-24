@@ -184,6 +184,10 @@
     "success": "Tu contraseña se restableció correctamente. Inicia sesión con tu nueva contraseña.",
     "invalidToken": "Este enlace para restablecer la contraseña no es válido o ha caducado. Solicita uno nuevo."
   },
+  "phone": {
+    "selectCountry": "Seleccionar código de país",
+    "searchCountry": "Buscar país o código"
+  },
   "consent": {
     "accept": "Aceptar",
     "retry": "Reintentar",
@@ -348,8 +352,7 @@
     "goalGrowingText": "Iglesias en crecimiento"
   },
   "user": {
-    "listTitle": "Lista de usuarios",
-    "listTitlePastorLeader": "Lista de pastores / líderes",
+    "listTitle": "Lista de Pastores / Líderes",
     "switchUserConfirm": "¿Seguro que desea cambiar a {name}?",
     "addTitle": "Agregar nuevo usuario",
     "addNewUserBtn": "Agregar nuevo usuario",
@@ -552,6 +555,7 @@
     "infoGeographicalRegion": "El mundo está dividido en Regiones de Misión Geográfica, Naciones, Regiones geopolíticas, Divisiones, Provincias, Condados, subcondados, etc. Seleccione inicialmente su Nación, o una subcategoría geográfica dentro de esa Nación, si está disponible.",
     "infoLanguageRegion": "El idioma compartido por una región geográfica. Puede o no ser el idioma usado en el servicio de la iglesia.",
     "infoSensitiveNation": "¿Esta nación se opone generalmente a las actividades cristianas?",
+    "infoIsMsc": "Una iglesia de múltiples servicios (MSC) es aquella que tiene dos o más servicios, en otro horario, otra ubicación u otro idioma.",
     "infoCurrency": "Seleccione la moneda utilizada",
     "infoPhoto": "Una foto de la congregación de la iglesia, formato 16:9, tamaño máximo de archivo 5 MB.",
     "infoServiceVenue": "El tipo de propiedad o lugar donde se reúne la iglesia.",

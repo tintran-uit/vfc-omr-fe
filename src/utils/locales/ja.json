@@ -175,6 +175,10 @@
     "success": "パスワードが正常にリセットされました。新しいパスワードでログインしてください。",
     "invalidToken": "このパスワードリセットリンクは無効か期限切れです。新しいリンクをリクエストしてください。"
   },
+  "phone": {
+    "selectCountry": "国コードを選択",
+    "searchCountry": "国名または国コードを検索"
+  },
   "consent": {
     "accept": "同意する",
     "retry": "再試行",
@@ -339,8 +343,7 @@
     "goalGrowingText": "成長している教会"
   },
   "user": {
-    "listTitle": "ユーザー一覧",
-    "listTitlePastorLeader": "牧師／リーダー一覧",
+    "listTitle": "牧師 / リーダー一覧",
     "switchUserConfirm": "{name} に切り替えてもよろしいですか？",
     "addTitle": "新しいユーザーを追加",
     "editTitle": "ユーザー編集 #{id}",
@@ -496,6 +499,7 @@
     "infoGeographicalRegion": "世界は地理宣教地域、国、地政学的地域、管区、州、郡、郡区などに分かれています。まず、あなたの国、またはその国内の地理的な下位区分（利用可能な場合）を選択してください。",
     "infoLanguageRegion": "地理的地域で共有されている言語。礼拝で使用される言語と異なる場合があります。",
     "infoSensitiveNation": "この国は一般的にキリスト教活動に反対していますか？",
+    "infoIsMsc": "マルチサービス教会（MSC）とは、別の時間・場所・言語で2つ以上の礼拝を行う教会のことです。",
     "infoCurrency": "使用されている通貨を選択してください",
     "infoPhoto": "教会会衆の写真（16:9形式、最大5MB）",
     "infoServiceVenue": "礼拝を行っている施設の種類",

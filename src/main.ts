@@ -35,6 +35,8 @@ import "@fontsource/public-sans/600.css";
 import "@fontsource/public-sans/700.css";
 
 import "cropperjs/dist/cropper.css";
+// Sprite cờ quốc gia cho PhoneInput (flag + mã vùng)
+import "vue-tel-input/vue-tel-input.css";
 
 // Global component
 import TextInput from "./components/input/TextInput.vue";
@@ -64,6 +66,7 @@ import FileUploadInput from "./components/input/FileUploadInput.vue";
 import WorshipServiceInput from "./components/input/WorshipServiceInput.vue";
 import NumberInput from "./components/input/NumberInput.vue";
 import NumberFormattedInput from "./components/input/NumberFormattedInput.vue";
+import PhoneInput from "./components/input/PhoneInput.vue";
 
 //Mock Api data
 import "./_mockApis";
@@ -107,6 +110,7 @@ app.component("FileUploadInput", FileUploadInput);
 app.component("WorshipServiceInput", WorshipServiceInput);
 app.component("NumberInput", NumberInput);
 app.component("NumberFormattedInput", NumberFormattedInput);
+app.component("PhoneInput", PhoneInput);
 
 fakeBackend();
 app.use(router);

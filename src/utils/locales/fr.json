@@ -184,6 +184,10 @@
     "success": "Votre mot de passe a été réinitialisé avec succès. Veuillez vous connecter avec votre nouveau mot de passe.",
     "invalidToken": "Ce lien de réinitialisation du mot de passe est invalide ou a expiré. Veuillez en demander un nouveau."
   },
+  "phone": {
+    "selectCountry": "Choisir l'indicatif du pays",
+    "searchCountry": "Rechercher un pays ou un indicatif"
+  },
   "consent": {
     "accept": "Accepter",
     "retry": "Réessayer",
@@ -348,8 +352,7 @@
     "goalGrowingText": "Églises en croissance"
   },
   "user": {
-    "listTitle": "Liste des utilisateurs",
-    "listTitlePastorLeader": "Liste des pasteurs / leaders",
+    "listTitle": "Liste des Pasteurs / Leaders",
     "switchUserConfirm": "Voulez-vous vraiment basculer vers {name} ?",
     "addTitle": "Ajouter un nouvel utilisateur",
     "addNewUserBtn": "Ajouter un nouvel utilisateur",
@@ -552,6 +555,7 @@
     "infoGeographicalRegion": "Le monde est divisé en Régions de Mission Géographique, Nations, Régions géopolitiques, Divisions, Provinces, Comtés, sous-comtés, etc. Sélectionnez d’abord votre Nation, ou une sous-catégorie géographique au sein de cette Nation, si elle est disponible.",
     "infoLanguageRegion": "La langue partagée par une région géographique. Elle peut être différente de la langue utilisée lors du culte.",
     "infoSensitiveNation": "Cette nation est-elle généralement opposée aux activités chrétiennes ?",
+    "infoIsMsc": "Une église multi-services (MSC) est une église qui a deux ou plusieurs services, à un autre moment, dans un autre lieu ou dans une autre langue.",
     "infoCurrency": "Sélectionnez la devise monétaire utilisée",
     "infoPhoto": "Photo de la congrégation, format 16:9, taille maximale de 5 Mo.",
     "infoServiceVenue": "Le type de lieu dans lequel vous vous réunissez.",

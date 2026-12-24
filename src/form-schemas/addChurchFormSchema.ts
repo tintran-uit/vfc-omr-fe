@@ -21,6 +21,7 @@ export const createFormSchema = () => ({
         {
             label: 'church.labelIsMsc',
             name: 'is_msc',
+            description: 'church.infoIsMsc',
             type: 'YesNoInput',
             default: false,
         },
@@ -87,7 +88,7 @@ export const createFormSchema = () => ({
         {
             label: 'church.labelSensitiveNation',
             name: 'sensitive_nation',
-            desciption: 'church.infoSensitiveNation',
+            description: 'church.infoSensitiveNation',
             type: 'YesNoInput',
             default: false,
         },
@@ -108,7 +109,7 @@ export const createFormSchema = () => ({
         {
             label: 'church.labelCurrency',
             name: 'currency_id',
-            desciption: 'church.infoCurrency',
+            description: 'church.infoCurrency',
             rules: ['required'],
             type: 'CurrencySelectInput',
         },
@@ -153,34 +154,35 @@ export const createFormSchema = () => ({
             label: 'church.labelWebsite',
             name: 'website',
             rules: ['url'],
-            desciption: 'church.infoWebsite',
+            description: 'church.infoWebsite',
             type: 'TextInput'
         },
         {
             label: 'church.labelFacebook',
             name: 'facebook',
             rules: ['url'],
-            desciption: 'church.infoFacebook',
+            description: 'church.infoFacebook',
             type: 'TextInput'
         },
         {
             label: 'church.labelTwitter',
             name: 'twitter',
             rules: ['url'],
-            desciption: 'church.infoTwitter',
+            description: 'church.infoTwitter',
             type: 'TextInput'
         },
         {
             label: 'church.labelInstagram',
             name: 'instagram',
             rules: ['url'],
+            description: 'church.infoInstagram',
             type: 'TextInput'
         },
         {
             label: 'church.labelDateOfBirth',
             name: 'date_of_birth',
             rules: ['required'],
-            desciption: 'church.infoDateOfBirth',
+            description: 'church.infoDateOfBirth',
             type: 'YearMonthDayInput'
         },
     ]
