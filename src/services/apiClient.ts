@@ -18,7 +18,7 @@ type PostOptions = {
 
 const instance = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  timeout: 10000,
+  timeout: 120000,
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json'
