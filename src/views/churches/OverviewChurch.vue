@@ -677,11 +677,12 @@ const openMetricHelp = (metric: MetricItem) => {
         v-for="item in actions"
         :key="item.title"
         :to="item.to"
-        :variant="item?.color ? 'flat' : 'outlined'"
-        :color="item?.color || undefined"
+        variant="outlined"
         :class="[
           'd-inline-flex align-center w-100 w-sm-auto overview-church-action-btn',
-          { 'overview-church-action-btn--quiet': !item?.color },
+          item?.color
+            ? 'overview-church-action-btn--primary-outline'
+            : 'overview-church-action-btn--quiet',
         ]"
       >
         <span
