@@ -161,7 +161,10 @@
     "emailPlaceholder": "Nom d’utilisateur",
     "passwordPlaceholder": "Mot de passe",
     "forgotPassword": "Mot de passe oublié ?",
-    "invalidCredentials": "Nom d'utilisateur ou mot de passe incorrect"
+    "invalidCredentials": "Nom d'utilisateur ou mot de passe incorrect",
+    "orGetTheApp": "Ou téléchargez l’application",
+    "iosApp": "App iOS",
+    "androidApp": "App Android"
   },
   "forgotPassword": {
     "title": "Mot de passe oublié",

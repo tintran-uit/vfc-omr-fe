@@ -152,7 +152,10 @@
     "emailPlaceholder": "ユーザー名",
     "passwordPlaceholder": "パスワード",
     "forgotPassword": "パスワードをお忘れですか？",
-    "invalidCredentials": "ユーザー名またはパスワードが正しくありません"
+    "invalidCredentials": "ユーザー名またはパスワードが正しくありません",
+    "orGetTheApp": "またはアプリを入手",
+    "iosApp": "iOSアプリ",
+    "androidApp": "Androidアプリ"
   },
   "forgotPassword": {
     "title": "パスワードをお忘れですか",

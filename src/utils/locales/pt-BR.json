@@ -158,7 +158,10 @@
     "emailPlaceholder": "Usuário",
     "passwordPlaceholder": "Senha",
     "forgotPassword": "Esqueceu sua senha?",
-    "invalidCredentials": "Usuário ou senha incorretos"
+    "invalidCredentials": "Usuário ou senha incorretos",
+    "orGetTheApp": "Ou baixe o aplicativo",
+    "iosApp": "App iOS",
+    "androidApp": "App Android"
   },
   "forgotPassword": {
     "title": "Esqueceu sua senha?",
