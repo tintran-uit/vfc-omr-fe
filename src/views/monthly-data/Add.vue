@@ -6,6 +6,7 @@ import DynamicFormDefault from "@/components/forms/DynamicFormDefault.vue";
 import { useRoute, useRouter } from "vue-router";
 import { monthlyDataService } from "@/services/monthlyDataService";
 import { worshipServiceService } from "@/services/worshipServiceService";
+import { churchService } from "@/services/churchService";
 import WeeklyDataForm from "@/components/weekly-data/WeeklyDataForm.vue";
 import CardHeader from "@/components/shared/CardHeader.vue";
 
@@ -24,6 +25,10 @@ const modelMonth = ref(null);
 const modelWeeks = ref([]);
 
 const id = computed(() => Number(route.params.id));
+const church = ref<{ id?: number | string; name?: string } | null>(null);
+const churchName = computed(
+  () => church.value?.name || (id.value ? `#${id.value}` : ""),
+);
 const weekReportStatuses = ref({});
 const mapWeekReportStatuses = computed(() => {
   if (Object.keys(weekReportStatuses.value).length === 0) {
@@ -183,6 +188,15 @@ const handleSubmit = async (formData) => {
   }
 };
 
+const fetchChurch = async () => {
+  if (!id.value) return;
+  try {
+    church.value = await churchService.get(id.value);
+  } catch (e) {
+    console.log("error", e);
+  }
+};
+
 const fetchWorshipServices = async () => {
   try {
     options.value.services = await worshipServiceService.getListByChurch(id.value);
@@ -204,8 +218,16 @@ const fetchWeekReportStatuses = async () => {
 };
 
 onMounted(() => {
+  fetchChurch();
   fetchWorshipServices();
   modelYear.value = currentYear;
+});
+
+// Đổi church trên URL (vd. /churches/:id/monthly-data/add) → tải lại đúng church đó
+watch(id, (newId, oldId) => {
+  if (!newId || newId === oldId) return;
+  fetchChurch();
+  fetchWorshipServices();
 });
 
 watch(modelYear, () => {
@@ -236,7 +258,7 @@ watch(
       class="d-flex align-center"
     >
       <div class="text-h4 font-weight-medium">
-        Data for: Victory Family Centre - Ho Chi Minh City, Vietnam
+        Data for: {{ churchName }}
       </div>
     </v-col>
   </v-row>
