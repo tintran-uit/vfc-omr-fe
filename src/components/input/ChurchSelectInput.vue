@@ -17,10 +17,17 @@ const props = withDefaults(defineProps<{
   noDataText?: string,
   clearable?: boolean
   rules?: (string | ((v: any) => boolean | string))[]
+  /** Ids không đưa vào danh sách/không cho chọn (vd church đang merge) */
+  excludeIds?: Array<number | string>
 }>(), {
   clearable: true,
   rules: () => [],
+  excludeIds: () => [],
 })
+
+const excludedIdSet = computed(
+  () => new Set((props.excludeIds ?? []).map((item) => String(item))),
+)
 
 const translatedLabel = computed(() => props.label ? t(props.label) : '')
 const translatedPlaceholder = computed(() => props.placeholder ? t(props.placeholder) : '')
@@ -65,10 +72,12 @@ const fetchItems = async (reset = false) => {
     noMoreItems.value = !data.has_next
 
     // ✅ Gộp dữ liệu mới + lọc trùng theo id
-    const newItems = (data.items || []).map(item => ({
-      id: item.id,
-      name: item.name
-    }))
+    const newItems = (data.items || [])
+      .map(item => ({
+        id: item.id,
+        name: item.name
+      }))
+      .filter(item => !excludedIdSet.value.has(String(item.id)))
 
     const merged = [...items.value, ...newItems]
     // ✅ Loại bỏ bản trùng theo id
@@ -89,6 +98,7 @@ const fetchItems = async (reset = false) => {
 
 const fetchItem = async (id) => {
   try {
+    if (excludedIdSet.value.has(String(id))) return
     const data = await churchService.get(id, false)
     if (data) {
       selectedItem = { id: data.id, name: data.name }

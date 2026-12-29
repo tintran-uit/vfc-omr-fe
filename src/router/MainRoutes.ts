@@ -53,6 +53,12 @@ const MainRoutes = {
       meta: { title: "church.cloneTitle" },
     },
     {
+      name: "ChurchMerge",
+      path: "/churches/:id/merge",
+      component: () => import("@/views/churches/MergeChurch.vue"),
+      meta: { permissions: ["church.merge"], title: "churchMerge.title" },
+    },
+    {
       name: "ChurchDisabledList",
       path: "/churches/disabled-list",
       component: () => import("@/views/churches/ListDisabledChurch.vue"),
@@ -392,18 +398,6 @@ const MainRoutes = {
       meta: { permissions: ["report.visit"], title: "generateReport.visitPageTitle" },
     },
     {
-      name: "GenerateReportUaogSearchLog",
-      path: "generate-reports/uaog-public-search-log",
-      component: () => import("@/views/generate-reports/SimpleDownloadReport.vue"),
-      meta: {
-        permissions: ["report.uaog-search-log"],
-        title: "generateReport.uaogSearchLogTitle",
-        descriptionKey: "generateReport.uaogSearchLogDescription",
-        reportEndpoint: "uaogSearchLog",
-        fallbackFilename: "uaog-public-search-log.pdf",
-      },
-    },
-    {
       name: "GenerateReportOverseerGoals",
       path: "generate-reports/overseer-goals",
       component: () => import("@/views/generate-reports/EventStyleReport.vue"),
@@ -559,6 +553,15 @@ const MainRoutes = {
       path: "settings/bible-verse",
       component: () => import("@/views/settings/BibleVerse.vue"),
       meta: { permissions: ["settings.bible-verse"], title: "bibleVerse.title" },
+    },
+    {
+      name: "TownDescriptorReport",
+      path: "settings/town-descriptor-report",
+      component: () => import("@/views/settings/TownDescriptorReport.vue"),
+      meta: {
+        permissions: ["settings.town-descriptor-report"],
+        title: "townDescriptorReport.title",
+      },
     },
     // {
     //   name: 'MonthlyDataAdd',

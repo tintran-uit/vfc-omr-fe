@@ -1,6 +1,32 @@
 import apiClient from '@/services/apiClient';
 import { update } from 'lodash';
 
+export type MergeChurchSummary = {
+  id: number;
+  name: string;
+  disabled?: boolean;
+  parent_id?: number | null;
+  msc_parent_id?: number | null;
+  is_msc?: boolean;
+  is_first_msc?: boolean;
+};
+
+export type MergeImpactSummary = Record<string, number>;
+
+export type MergePreview = {
+  primary_church: MergeChurchSummary;
+  secondary_church: MergeChurchSummary;
+  can_merge: boolean;
+  blocking_reasons: string[];
+  hierarchy_warnings: string[];
+  impact_summary: MergeImpactSummary;
+};
+
+export type MergePayload = {
+  secondary_church_id: number | string;
+  reason: string;
+};
+
 export const churchService  = {
     async getList(params = {}, loading = true) {
       return await apiClient.get(`/churches`, params, loading);
@@ -48,6 +74,12 @@ export const churchService  = {
     },
     async enable(id) {
       return await apiClient.patch(`/churches/${id}/enable`)
+    },
+    async mergePreview(id, data: { secondary_church_id: number | string }) {
+      return (await apiClient.post(`/churches/${id}/merge/preview`, data)) as unknown as MergePreview;
+    },
+    async merge(id, data: MergePayload) {
+      return await apiClient.post(`/churches/${id}/merge`, data);
     },
     async getDefaultFormData() {
       return await apiClient.get(`/churches/defaults`)

@@ -11,6 +11,9 @@ import ChurchDetailWidget from '@/components/widgets/ChurchDetailWidget.vue';
 import { dashboardService } from '@/services/dashboardService';
 import OverviewChurch from './OverviewChurch.vue';
 import { userService } from '@/services/userService';
+import { useAuthStore } from '@/stores/authStore';
+import { useSelectedChurchStore } from '@/stores/selectedChurchStore';
+import { CHURCH_PLANTING_CONTEXT_ROLE_IDS } from '@/constants/roleConstant';
 
 const props = withDefaults(
   defineProps<{
@@ -22,7 +25,15 @@ const props = withDefaults(
 )
 const route = useRoute();
 const router = useRouter();
+const authStore = useAuthStore();
+const selectedChurchStore = useSelectedChurchStore();
 const id = ref(route.params.id);
+
+/** Admin/Overseer (kèm Super admin): mở church detail thì lưu lại làm church context cho Church Planting Projections. */
+const tracksChurchPlantingNav = computed(() => {
+  const roleId = Number((authStore.user?.role as { id?: number } | undefined)?.id);
+  return CHURCH_PLANTING_CONTEXT_ROLE_IDS.includes(roleId);
+});
 const selectedChurch = ref({})
 const selectedChurchId = ref(null)
 const churchDetail = ref({})
@@ -65,6 +76,10 @@ watch(
     id.value = newId;
   
     if (!newId) return;
+
+    if (tracksChurchPlantingNav.value) {
+      selectedChurchStore.setSelectedChurchId(newId);
+    }
 
     fetchData(newId);
     fetchDashboardByChurch(newId);

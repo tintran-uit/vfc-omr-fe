@@ -56,7 +56,6 @@ const ENDPOINTS = {
   multiChurch: "/generate-reports/multi-church",
   userData: "/generate-reports/user-data",
   event: "/generate-reports/event",
-  uaogSearchLog: "/generate-reports/uaog-public-search-log",
   overseerAccessRights: "/generate-reports/overseer-access-rights",
   overseerGoals3Years: "/generate-reports/overseer-goals-3years",
   overseerGoalsAll: "/generate-reports/overseer-goals-all",

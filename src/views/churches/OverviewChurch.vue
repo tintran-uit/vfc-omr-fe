@@ -63,6 +63,9 @@ const regionLogoAlt = computed(
   () => dashboardData.value?.dashboard_info?.church_region_name as string | undefined
 );
 
+/** Role có quyền church.merge (Admin) thì mọi church đều hiện nút Merge Churches. */
+const canMergeChurches = computed(() => authStore.can('church.merge'));
+
 const actions = computed(() => {
   if (!churchDetail.value?.id) return [];
 
@@ -119,6 +122,20 @@ const actions = computed(() => {
         name: 'ChurchAdd'
       }
     },
+    ...(canMergeChurches.value
+      ? [
+          {
+            title: 'churchMerge.actionTitle',
+            icon: '$merge',
+            to: {
+              name: 'ChurchMerge',
+              params: {
+                id: churchDetail.value?.id
+              }
+            }
+          }
+        ]
+      : []),
   ]
 })
 
