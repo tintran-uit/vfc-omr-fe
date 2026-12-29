@@ -142,3 +142,14 @@ if (authStore.token) {
 startIdleLogout(() => authStore.logout());
 
 app.use(vuetify).mount("#app");
+
+// Khi deploy bản mới, chunk cũ không còn tồn tại -> tải lại trang để lấy index.html mới
+window.addEventListener("vite:preloadError", (event) => {
+  event.preventDefault();
+  const key = "chunk-reload-at";
+  const last = Number(sessionStorage.getItem(key) || 0);
+  if (Date.now() - last > 10000) {
+    sessionStorage.setItem(key, String(Date.now()));
+    window.location.reload();
+  }
+});
