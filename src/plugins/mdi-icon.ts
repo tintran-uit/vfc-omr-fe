@@ -62,6 +62,9 @@ import {
   mdiAirplane,
   mdiLockOutline,
   mdiEmailOutline,
+  mdiMerge,
+  mdiArrowRight,
+  mdiArrowLeftThin,
 } from "@mdi/js";
 import { mdi } from "vuetify/iconsets/mdi-svg";
 
@@ -138,4 +141,7 @@ export const icons = {
   airplane: mdiAirplane,
   lock: mdiLockOutline,
   email: mdiEmailOutline,
+  merge: mdiMerge,
+  arrowRight: mdiArrowRight,
+  arrowLeftThin: mdiArrowLeftThin,
 };

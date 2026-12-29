@@ -5,6 +5,7 @@ import { ROLE_ADMIN, ROLE_OVERSEER, ROLE_PASTOR_LEADER, ROLE_SUPER_ADMIN } from 
 import { clearSessionAndGoLogin, IMPERSONATOR_TOKEN_KEY } from '@/utils/session';
 import { markUserActivity } from '@/services/idleLogoutService';
 import { usePastorChurchStore } from '@/stores/pastorChurchStore';
+import { useSelectedChurchStore } from '@/stores/selectedChurchStore';
 import type { ConsentInfo } from '@/types/consent';
 
 function readStoredConsent(): ConsentInfo | null {
@@ -72,6 +73,10 @@ const overseerPermissions = [
   'overseer-goal.read',
   'dashboard.home',
   'dashboard.overseer',
+  'church-planting.read',
+  'church-planting.create',
+  'church-planting.print',
+  'church-planting.print-preview',
   'church-planting.delete',
   'user.oversight.read',
   'report.my-directory.overseers',
@@ -87,6 +92,7 @@ const adminPermissions = [
   'user.delete',
   'user.switch',
   'church.clone',
+  'church.merge',
   'church.disable',
   'church.enable',
   'church.delete',
@@ -122,7 +128,6 @@ const adminPermissions = [
   'event-types.update',
   'event-types.delete',
 
-  'report.uaog-search-log',
   'report.overseer-reg-goals',
   'report.overseer-goals-3yr',
   'report.overseer-goals-actuals-3yr',
@@ -131,6 +136,7 @@ const adminPermissions = [
   'attachment.delete',
   'user.password-reset',
   'settings.bible-verse',
+  'settings.town-descriptor-report',
 ];
 
 const superAdminPermissions = adminPermissions.filter(
@@ -234,6 +240,7 @@ export const useAuthStore = defineStore('auth', {
 
       this.permissions = permissionsForRole(this.user?.role?.id);
       localStorage.setItem('permissions', JSON.stringify(this.permissions));
+      useSelectedChurchStore().clearSelectedChurchId();
 
       // Bắt buộc chấp thuận consent trước khi sử dụng hệ thống
       if (this.requiresConsent) {
@@ -261,6 +268,7 @@ export const useAuthStore = defineStore('auth', {
       this.permissions = permissionsForRole(this.user?.role?.id);
       localStorage.setItem('permissions', JSON.stringify(this.permissions));
       usePastorChurchStore().clearSelectedChurchId();
+      useSelectedChurchStore().clearSelectedChurchId();
     },
     async switchToUser(targetUserId: number | string) {
       const result = await authService.switchUser(targetUserId);
@@ -296,6 +304,7 @@ export const useAuthStore = defineStore('auth', {
       this.permissions = []
       this.returnUrl = null;
       usePastorChurchStore().clearSelectedChurchId();
+      useSelectedChurchStore().clearSelectedChurchId();
       clearSessionAndGoLogin();
     },
     can(permissions: string | string[]) {

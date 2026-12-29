@@ -2,27 +2,28 @@
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
+import { useSelectedChurchStore } from '@/stores/selectedChurchStore';
 import { dashboardService } from '@/services/dashboardService';
 
 const router = useRouter();
 const authStore = useAuthStore();
+const selectedChurchStore = useSelectedChurchStore();
 
 const redirectToProjectionList = async () => {
+  let churchId = (authStore.user?.church_id ?? null) as number | string | null;
   try {
     const profile = await dashboardService.getProfile();
-    const churchId = profile?.dashboard_info?.church_id ?? authStore.user?.church_id;
+    churchId = profile?.dashboard_info?.church_id ?? churchId;
+  } catch {
+    // giữ fallback từ authStore.user.church_id
+  }
 
-    if (churchId) {
-      router.replace({ name: 'PlantingProjectionList', params: { churchId } });
-      return;
-    }
-  } catch (error) {
-    const churchId = authStore.user?.church_id;
+  // Admin/Overseer không có church_id → dùng church detail đã mở gần nhất.
+  churchId = churchId ?? selectedChurchStore.selectedChurchId;
 
-    if (churchId) {
-      router.replace({ name: 'PlantingProjectionList', params: { churchId } });
-      return;
-    }
+  if (churchId) {
+    router.replace({ name: 'PlantingProjectionList', params: { churchId } });
+    return;
   }
 
   router.replace({ name: 'ChurchList' });

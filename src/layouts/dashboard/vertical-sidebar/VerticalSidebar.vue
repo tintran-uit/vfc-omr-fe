@@ -11,6 +11,8 @@ import NavCollapse from './NavCollapse/NavCollapse.vue';
 import { useAuthStore } from '@/stores/authStore';
 import { useVerseStore } from '@/stores/verseStore';
 import { usePastorChurchStore } from '@/stores/pastorChurchStore';
+import { useSelectedChurchStore } from '@/stores/selectedChurchStore';
+import { CHURCH_PLANTING_CONTEXT_ROLE_IDS } from '@/constants/roleConstant';
 
 function filterNavigationByPermissions(items, canFn) {
   return items
@@ -64,11 +66,22 @@ function resolveSidebarLinks(
   items: menu[],
   churchId: number | string | null | undefined,
   userId: number | string | null | undefined,
+  options: { hideChurchPlanting?: boolean } = {},
 ): menu[] {
+  const { hideChurchPlanting = false } = options;
+
   return items
     .map((item) => {
+      /**
+       * Admin/Overseer chưa mở church detail nào → ẩn cả group "Church Planting Projections"
+       * (menu mẹ + các menu con). Mở 1 church detail là menu xuất hiện trở lại.
+       */
+      if (hideChurchPlanting && item.id === 'church-planting-group') {
+        return null;
+      }
+
       const resolvedChildren = item.children
-        ? resolveSidebarLinks(item.children, churchId, userId)
+        ? resolveSidebarLinks(item.children, churchId, userId, options)
         : undefined;
 
       if (item.id === 'my-profile') {
@@ -103,14 +116,26 @@ function resolveSidebarLinks(
 const authStore = useAuthStore();
 const verseStore = useVerseStore();
 const pastorChurchStore = usePastorChurchStore();
+const selectedChurchStore = useSelectedChurchStore();
 const customizer = useCustomizerStore();
+
+/** Admin/Overseer (kèm Super admin): không gắn 1 church cố định → xem church context đã chọn. */
+const isChurchPlantingContextRole = computed(() => {
+  const roleId = Number((authStore.user?.role as { id?: number } | undefined)?.id);
+  return CHURCH_PLANTING_CONTEXT_ROLE_IDS.includes(roleId);
+});
 
 /* Re-compute when permissions change (e.g. after login or role-based sync from authStore). */
 const sidebarMenu = computed(() => {
   const churchId = authStore.can("dashboard.my-church")
     ? pastorChurchStore.selectedChurchId
     : undefined;
-  const withResolvedLinks = resolveSidebarLinks(sidebarItems, churchId, authStore.user?.id);
+  // Chưa access church detail nào → chưa hiện menu "Church Planting Projections".
+  const hideChurchPlanting =
+    isChurchPlantingContextRole.value && !selectedChurchStore.selectedChurchId;
+  const withResolvedLinks = resolveSidebarLinks(sidebarItems, churchId, authStore.user?.id, {
+    hideChurchPlanting,
+  });
   return filterNavigationByPermissions(withResolvedLinks, (p) => authStore.can(p));
 });
 

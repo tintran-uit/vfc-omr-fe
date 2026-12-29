@@ -2,7 +2,9 @@
 import { ref, onMounted, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/authStore';
+import { useSelectedChurchStore } from '@/stores/selectedChurchStore';
 import { dashboardService } from '@/services/dashboardService';
+import { churchService } from '@/services/churchService';
 import { churchPlantingProjectionService } from '@/services/churchPlantingProjectionService';
 import { formatDateTimeHumanReadable } from '@/helpers/dateTimeHelper';
 import {
@@ -14,6 +16,7 @@ import { range } from '@/utils/arrayUtil';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
+const selectedChurchStore = useSelectedChurchStore();
 
 const stepIndices = range(1, 6);
 const rowIndices = range(1, 9);
@@ -58,24 +61,34 @@ function stepDateDone(item: Record<string, any>, stepIdx: number) {
 }
 
 onMounted(async () => {
-  let cid: number | string | null | undefined = authStore.user?.church_id;
+  let cid = (authStore.user?.church_id ?? null) as number | string | null;
+  let name = '';
   try {
     const profile = await dashboardService.getProfile();
     cid = profile?.dashboard_info?.church_id ?? cid;
-    const name =
+    name =
       profile?.dashboard_info?.church_name ??
-      (profile as { user?: { church?: { name?: string } } })?.user?.church?.name;
-    if (name) {
-      churchLabel.value = name;
-    }
+      (profile as { user?: { church?: { name?: string } } })?.user?.church?.name ??
+      '';
   } catch {
     // ignore
   }
+  // Admin/Overseer không có church_id → dùng church detail đã mở gần nhất.
+  if (!cid) cid = selectedChurchStore.selectedChurchId;
   if (!cid) {
     loadError.value = t('churchPlantingProjection.printNoChurch');
     return;
   }
   const churchId = Number(cid);
+  if (!name) {
+    try {
+      const church = await churchService.get(churchId);
+      name = church?.name ?? '';
+    } catch {
+      // ignore
+    }
+  }
+  if (name) churchLabel.value = name;
   try {
     const { items: data } = await churchPlantingProjectionService.getListByChurchWithStep(
       churchId,

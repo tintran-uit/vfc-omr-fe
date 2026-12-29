@@ -238,12 +238,6 @@ const sidebarItem: menu[] = [
         permissions: ["report.my-directory"],
       },
       {
-        id: "report-uaog-search-log",
-        title: "mainMenu.uaogPublicSearchLog",
-        to: "/generate-reports/uaog-public-search-log",
-        permissions: ["report.uaog-search-log"],
-      },
-      {
         id: "report-overseer-goals",
         title: "mainMenu.overseerGoalsOnly",
         to: "/generate-reports/overseer-goals",
@@ -295,6 +289,7 @@ const sidebarItem: menu[] = [
     permissions: ["church.read"],
   },
   {
+    id: "church-planting-group",
     title: "mainMenu.churchPlantingProjections",
     icon: CalendarOutlined,
     to: "#",
@@ -577,6 +572,12 @@ const sidebarItem: menu[] = [
         title: "mainMenu.bibleVerse",
         to: "/settings/bible-verse",
         permissions: ["settings.bible-verse"],
+      },
+      {
+        id: "town-descriptor-report",
+        title: "mainMenu.townDescriptorReport",
+        to: "/settings/town-descriptor-report",
+        permissions: ["settings.town-descriptor-report"],
       },
     ],
   },
