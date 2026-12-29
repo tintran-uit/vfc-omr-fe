@@ -560,6 +560,51 @@ input[type="number"] {
   }
 }
 
+.overview-church-action-btn--primary-outline.v-btn {
+  background-color: #ffffff;
+  border: 1.5px solid #2563eb;
+  color: #2563eb;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.15);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+
+  .overview-church-action-btn__icon--themed {
+    color: #2563eb;
+    transition: color 0.15s ease;
+  }
+
+  .overview-church-action-btn__label {
+    font-weight: 600;
+  }
+
+  .v-btn__overlay {
+    opacity: 0 !important;
+  }
+
+  &:hover {
+    background-color: #eff6ff;
+    border-color: #1d4ed8;
+    color: #1d4ed8;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
+
+    .overview-church-action-btn__icon--themed {
+      color: #1d4ed8;
+    }
+  }
+
+  &:active {
+    background-color: #dbeafe;
+    border-color: #1d4ed8;
+    color: #1d4ed8;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.18);
+    transform: translateY(1px);
+  }
+}
+
 .overview-church-action-btn--quiet.v-btn {
   background-color: rgb(var(--v-theme-surface));
   border-color: rgb(var(--v-theme-borderLight));

@@ -161,7 +161,10 @@
     "emailPlaceholder": "Nombre de usuario",
     "passwordPlaceholder": "Contraseña",
     "forgotPassword": "¿Olvidaste tu contraseña?",
-    "invalidCredentials": "Usuario o contraseña incorrectos"
+    "invalidCredentials": "Usuario o contraseña incorrectos",
+    "orGetTheApp": "O descarga la app",
+    "iosApp": "App iOS",
+    "androidApp": "App Android"
   },
   "forgotPassword": {
     "title": "¿Olvidaste tu contraseña?",

@@ -152,7 +152,10 @@
     "emailPlaceholder": "Nama Pengguna",
     "passwordPlaceholder": "Kata Laluan",
     "forgotPassword": "Lupa Kata Laluan?",
-    "invalidCredentials": "Nama pengguna atau kata laluan salah"
+    "invalidCredentials": "Nama pengguna atau kata laluan salah",
+    "orGetTheApp": "Atau muat turun aplikasi",
+    "iosApp": "Aplikasi iOS",
+    "androidApp": "Aplikasi Android"
   },
   "forgotPassword": {
     "title": "Lupa Kata Laluan",
