@@ -1086,7 +1086,19 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "showMore": "Show more",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "videosLinks": "Videos & Links",
+    "files": "Files",
+    "childResources": "Child Resources",
+    "addWeblink": "Add New Web Link",
+    "editWeblink": "Edit Web Link",
+    "deleteWeblink": "Delete Web Link",
+    "openLink": "Open",
+    "labelLink": "Link",
+    "weblinkPlaceholder": "https://...",
+    "weblinkInvalid": "Please enter a valid URL (http:// or https://).",
+    "weblinkCreateSuccess": "Web link added successfully.",
+    "weblinkUpdateSuccess": "Web link updated successfully."
   },
   "faq": {
     "listTitle": "List FAQ",

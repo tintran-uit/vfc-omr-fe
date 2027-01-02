@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { resourceService, type ResourceFile } from '@/services/resourceService';
+import ResourceFormatInput from '@/components/input/ResourceFormatInput.vue';
 import LanguageCodeSelectInput from '@/components/input/LanguageCodeSelectInput.vue';
 import { useMessageStore } from '@/stores/messageStore';
 import { extractApiError } from '@/utils/formErrors';
@@ -26,6 +27,7 @@ const formRef = useTemplateRef('formRef');
 const PART_NO_OPTIONS = Array.from({ length: 50 }, (_, index) => index + 1);
 
 const filename = ref('');
+const formatId = ref<number | null>(null);
 const partNo = ref<number>(1);
 const aiTranslated = ref<number>(0);
 const lang = ref<string | null>(null);
@@ -41,6 +43,11 @@ const filenameRules = [
   (value: unknown) =>
     !!String(value ?? '').trim() || t('validation.required', { field: t('resource.labelFilename') }),
 ];
+const formatRules = [
+  (value: unknown) =>
+    (value != null && value !== '') ||
+    t('validation.required', { field: t('resource.labelFormat') }),
+];
 const langRules = [
   (value: unknown) =>
     !!String(value ?? '').trim() || t('validation.required', { field: t('resource.labelLanguage') }),
@@ -50,6 +57,7 @@ watch(open, async (isOpen) => {
   if (!isOpen) return;
   serverError.value = '';
   filename.value = props.file?.filename ?? '';
+  formatId.value = props.file?.format_id ?? null;
   partNo.value = Number(props.file?.part_no ?? 1) || 1;
   aiTranslated.value = props.file?.is_ai_translated ? 1 : 0;
   lang.value = props.file?.lang ?? null;
@@ -60,13 +68,14 @@ watch(open, async (isOpen) => {
 
 async function handleSubmit() {
   const result = await formRef.value?.validate();
-  if (!result?.valid || !props.file) return;
+  if (!result?.valid || !props.file || formatId.value == null) return;
 
   saving.value = true;
   serverError.value = '';
   try {
     await resourceService.updateFile(props.file.id, {
       filename: filename.value.trim(),
+      format_id: Number(formatId.value),
       part_no: Number(partNo.value) || 1,
       lang: lang.value as string,
       is_ai_translated: Boolean(aiTranslated.value),
@@ -76,7 +85,11 @@ async function handleSubmit() {
     open.value = false;
   } catch (error) {
     const { message, errors } = extractApiError(error);
-    serverError.value = errors.filename?.[0] || message || t('genericSaveError');
+    serverError.value =
+      errors.filename?.[0] ||
+      errors.format_id?.[0] ||
+      message ||
+      t('genericSaveError');
   } finally {
     saving.value = false;
   }
@@ -103,6 +116,14 @@ async function handleSubmit() {
           density="compact"
           :rules="filenameRules"
           autofocus
+          class="mb-3"
+        />
+
+        <v-label class="mb-1 d-block">{{ $t('resource.labelFormat') }}</v-label>
+        <ResourceFormatInput
+          v-model="formatId"
+          :rules="formatRules"
+          :placeholder="$t('resource.selectPlaceholder')"
           class="mb-3"
         />
 

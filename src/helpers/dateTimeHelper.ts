@@ -296,8 +296,8 @@ export function getWeeksOfMonth(
       endDate.getFullYear() === year &&
       endDate.getMonth() === month - 1
     ) {
-      // ❗ optional: bỏ week tương lai
-      if (endDate <= today) {
+      // ❗ chỉ lấy week đã bắt đầu: tính từ Thứ 2 (đầu tuần), không chờ hết tuần
+      if (startDate <= today) {
         result.push({
           weekNumber: getISOWeekNumber(endDate),
           startDate,

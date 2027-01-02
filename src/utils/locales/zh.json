@@ -1214,6 +1214,18 @@
     "moveUp": "上移",
     "moveDown": "下移",
     "showMore": "展开更多",
-    "showLess": "收起"
+    "showLess": "收起",
+    "videosLinks": "视频与链接",
+    "files": "文件",
+    "childResources": "子资源",
+    "addWeblink": "新增网页链接",
+    "editWeblink": "编辑网页链接",
+    "deleteWeblink": "删除网页链接",
+    "openLink": "打开",
+    "labelLink": "链接",
+    "weblinkPlaceholder": "https://...",
+    "weblinkInvalid": "请输入有效的网址（http:// 或 https://）。",
+    "weblinkCreateSuccess": "网页链接已添加。",
+    "weblinkUpdateSuccess": "网页链接已更新。"
   }
 }

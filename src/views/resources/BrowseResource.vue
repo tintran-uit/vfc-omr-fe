@@ -14,7 +14,9 @@ import {
   resourceService,
   type ResourceDetail,
   type ResourceFile,
+  type ResourceFormat,
   type ResourceNode,
+  type ResourceWeblink,
 } from "@/services/resourceService";
 import { stripHtmlTags } from "@/utils/utils";
 import { useAuthStore } from "@/stores/authStore";
@@ -23,6 +25,7 @@ import { useMessageStore } from "@/stores/messageStore";
 import ResourceFormDialog from "@/components/resources/ResourceFormDialog.vue";
 import ResourceFileUploadDialog from "@/components/resources/ResourceFileUploadDialog.vue";
 import ResourceFileEditDialog from "@/components/resources/ResourceFileEditDialog.vue";
+import ResourceWeblinkDialog from "@/components/resources/ResourceWeblinkDialog.vue";
 
 defineOptions({ name: "BrowseResourcePage" });
 
@@ -79,9 +82,15 @@ const breadcrumbs = computed<Crumb[]>(() => {
 /** Danh sách file hiển thị đúng theo thứ tự API trả về (không group theo filename). */
 const files = computed<ResourceFile[]>(() => folder.value?.files ?? []);
 
+/** Web link (Videos & Links) của resource hiện tại. */
+const weblinks = computed<ResourceWeblink[]>(() => folder.value?.weblinks ?? []);
+
 const hasChildren = computed(() => children.value.length > 0);
 const hasFiles = computed(() => files.value.length > 0);
-const isEmpty = computed(() => !isLoading.value && !hasChildren.value && !hasFiles.value);
+const hasWeblinks = computed(() => weblinks.value.length > 0);
+const isEmpty = computed(
+  () => !isLoading.value && !hasChildren.value && !hasFiles.value && !hasWeblinks.value,
+);
 
 /** `available_languages` / `lang` are BCP-47 codes; show the reader-friendly name. */
 function languageLabel(code: string) {
@@ -99,6 +108,54 @@ function languageLabel(code: string) {
 
 function openFolder(node: ResourceNode) {
   void router.push({ name: "ResourceFolder", params: { id: String(node.id) } });
+}
+
+/** Icon + màu theo loại file (pdf / word / powerpoint / excel…). */
+function fileIcon(file: ResourceFile): { icon: string; color: string } {
+  const source = String(file?.filename || file?.path || "").toLowerCase();
+  const ext = source.split("?")[0].split(".").pop() ?? "";
+
+  if (ext === "pdf") return { icon: "$filePdf", color: "#e53935" };
+  if (["doc", "docx", "odt", "rtf"].includes(ext)) return { icon: "$fileWord", color: "#2b7cd3" };
+  if (["ppt", "pptx", "odp"].includes(ext)) return { icon: "$filePowerpoint", color: "#d24726" };
+  if (["xls", "xlsx", "ods", "csv"].includes(ext)) return { icon: "$fileExcel", color: "#1d8a4e" };
+  return { icon: "$fileDocument", color: "#3E76C8" };
+}
+
+/** Danh sách format file (PDF, Word, PowerPoint…) để hiển thị tên format của file. */
+const formats = ref<ResourceFormat[]>([]);
+
+async function loadFormats() {
+  if (formats.value.length) return;
+  try {
+    formats.value = await resourceService.listFormats();
+  } catch (error) {
+    console.error("load resource formats", error);
+    formats.value = [];
+  }
+}
+
+const formatNameById = computed(() => {
+  const map = new Map<number, string>();
+  for (const format of formats.value) {
+    map.set(Number(format.id), format.name);
+  }
+  return map;
+});
+
+function formatLabel(formatId: number | string | null | undefined) {
+  if (formatId == null || formatId === "") return "";
+  return formatNameById.value.get(Number(formatId)) ?? "";
+}
+
+/** Phụ đề dòng file: "[format] * [language] * [part]". */
+function fileSubtitle(file: ResourceFile) {
+  const parts = [
+    formatLabel(file.format_id),
+    languageLabel(file.lang),
+    file.part_no ? t("resource.partNo", { part: file.part_no }) : "",
+  ].filter(Boolean);
+  return parts.join(" · ");
 }
 
 function plainDescription(html: string | null | undefined) {
@@ -144,6 +201,8 @@ const editingResourceId = ref<number | null>(null);
 const uploadDialogOpen = ref(false);
 const editFileDialogOpen = ref(false);
 const editingFile = ref<ResourceFile | null>(null);
+const weblinkDialogOpen = ref(false);
+const editingWeblink = ref<ResourceWeblink | null>(null);
 
 const currentNumericId = computed(() => {
   const raw = currentId.value;
@@ -169,6 +228,30 @@ function openUploadFile() {
 function openEditFile(file: ResourceFile) {
   editingFile.value = file;
   editFileDialogOpen.value = true;
+}
+
+function openAddWeblink() {
+  editingWeblink.value = null;
+  weblinkDialogOpen.value = true;
+}
+
+function openEditWeblink(weblink: ResourceWeblink) {
+  editingWeblink.value = weblink;
+  weblinkDialogOpen.value = true;
+}
+
+async function deleteWeblinkItem(weblink: ResourceWeblink) {
+  if (!(await dialogStore.confirm(t("areYouSureWantToDelete")))) return;
+  try {
+    await resourceService.deleteWeblink(weblink.id, {
+      resource_id: weblink.resource_id ?? currentNumericId.value ?? "",
+      link: weblink.link,
+    });
+    messageStore.info(t("resource.deleteSuccess"));
+    await load();
+  } catch (error) {
+    console.error("delete weblink", error);
+  }
 }
 
 async function deleteFolder(node: ResourceNode) {
@@ -242,6 +325,7 @@ async function loadChildren() {
 async function load() {
   isLoading.value = true;
   loadError.value = false;
+  void loadFormats();
 
   try {
     if (isRoot.value) {
@@ -291,10 +375,10 @@ watch(
       :items="breadcrumbs"
       color="primary"
       density="compact"
-      class="px-0 pt-1 pb-0"
+      class="resource-breadcrumbs px-0 pt-1 pb-0"
     >
       <template #divider>
-        <v-icon icon="$chevronRight" size="16" />
+        <v-icon icon="$chevronRight" size="14" />
       </template>
       <template #item="{ item, index }">
         <!-- Crumb cuối (resource hiện tại): giống Google Drive, có caret xổ xuống Edit/Delete -->
@@ -310,7 +394,7 @@ watch(
                 class="resource-breadcrumb-menu-btn"
               >
                 {{ item.title }}
-                <v-icon icon="$chevronDown" size="18" />
+                <v-icon icon="$chevronDown" size="14" />
               </button>
             </template>
             <v-list density="compact" class="resource-action-menu">
@@ -380,9 +464,9 @@ watch(
                   variant="flat"
                 >
                   <span class="d-inline-flex align-center ga-2">
-                    <v-icon icon="$plus" size="18" />
+                    <v-icon icon="$plus" size="16" />
                     {{ $t("resource.newButton") }}
-                    <v-icon icon="$chevronDown" size="18" />
+                    <v-icon icon="$chevronDown" size="16" />
                   </span>
                 </v-btn>
               </template>
@@ -396,6 +480,12 @@ watch(
                   prepend-icon="$fileDocument"
                   :title="$t('resource.uploadFile')"
                   @click="openUploadFile"
+                />
+                <v-list-item
+                  v-if="currentNumericId != null"
+                  prepend-icon="$web"
+                  :title="$t('resource.addWeblink')"
+                  @click="openAddWeblink"
                 />
               </v-list>
             </v-menu>
@@ -442,22 +532,232 @@ watch(
       </v-card-text>
     </v-card>
 
-    <!-- Drive-style: folder name is the page title; list has no redundant section header -->
+    <!-- Block 1: Videos & Links -->
     <v-card
-      v-if="hasChildren || hasFiles"
+      v-if="hasWeblinks"
+      variant="outlined"
+      elevation="0"
+      class="bg-surface mb-4"
+    >
+      <v-card-title class="d-flex align-center ga-3 resource-section-title">
+        <v-icon icon="$linkVariant" size="22" color="primary" />
+        <span>
+          {{ $t("resource.videosLinks") }}
+          <span class="resource-section-count text-medium-emphasis">· {{ weblinks.length }}</span>
+        </span>
+      </v-card-title>
+      <v-divider />
+
+      <v-list lines="two" class="py-0 resource-list">
+        <template v-for="(weblink, index) in weblinks" :key="`weblink-${weblink.id}`">
+          <v-divider v-if="index > 0" />
+          <v-list-item class="py-3 resource-file-item">
+            <template #prepend>
+              <v-icon
+                v-if="weblink.icon"
+                size="22"
+                color="primary"
+                class="resource-weblink-icon"
+              >
+                <img
+                  :src="weblink.icon"
+                  alt=""
+                  width="22"
+                  height="22"
+                >
+              </v-icon>
+              <v-icon v-else icon="$web" color="primary" size="22" />
+            </template>
+
+            <v-list-item-title class="text-body-1 font-weight-medium resource-filename">
+              {{ weblink.title || weblink.link }}
+            </v-list-item-title>
+
+            <v-list-item-subtitle class="text-body-2 text-medium-emphasis resource-filename">
+              {{ weblink.link }}
+            </v-list-item-subtitle>
+
+            <template #append>
+              <div class="d-flex align-center ga-1 flex-wrap justify-end resource-lang-downloads">
+                <v-btn
+                  color="primary"
+                  variant="tonal"
+                  size="small"
+                  :href="weblink.link"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <v-icon start size="16">$openInNew</v-icon>
+                  {{ $t("resource.openLink") }}
+                </v-btn>
+                <template v-if="canManage">
+                  <v-tooltip :text="$t('resource.editWeblink')">
+                    <template #activator="{ props: tip }">
+                      <v-btn
+                        v-bind="tip"
+                        icon
+                        variant="text"
+                        size="small"
+                        color="primary"
+                        class="resource-icon-btn"
+                        :aria-label="$t('resource.editWeblink')"
+                        @click.stop="openEditWeblink(weblink)"
+                      >
+                        <v-icon icon="$edit" size="16" />
+                      </v-btn>
+                    </template>
+                  </v-tooltip>
+                  <v-tooltip :text="$t('resource.deleteWeblink')">
+                    <template #activator="{ props: tip }">
+                      <v-btn
+                        v-bind="tip"
+                        icon
+                        variant="text"
+                        size="small"
+                        color="error"
+                        class="resource-icon-btn"
+                        :aria-label="$t('resource.deleteWeblink')"
+                        @click.stop="deleteWeblinkItem(weblink)"
+                      >
+                        <v-icon icon="$deleteOutline" size="16" />
+                      </v-btn>
+                    </template>
+                  </v-tooltip>
+                </template>
+              </div>
+            </template>
+          </v-list-item>
+        </template>
+      </v-list>
+    </v-card>
+
+    <!-- Block 2: Files -->
+    <v-card
+      v-if="hasFiles"
+      variant="outlined"
+      elevation="0"
+      class="bg-surface mb-4"
+    >
+      <v-card-title class="d-flex align-center ga-3 resource-section-title">
+        <v-icon icon="$fileDocument" size="22" color="primary" />
+        <span>
+          {{ $t("resource.files") }}
+          <span class="resource-section-count text-medium-emphasis">· {{ files.length }}</span>
+        </span>
+      </v-card-title>
+      <v-divider />
+
+      <v-list lines="two" class="py-0 resource-list">
+        <template v-for="(file, index) in files" :key="`file-${file.id}`">
+          <v-divider v-if="index > 0" />
+          <v-list-item class="py-3 resource-file-item">
+            <template #prepend>
+              <v-icon
+                :icon="fileIcon(file).icon"
+                :color="fileIcon(file).color"
+                size="22"
+              />
+            </template>
+
+            <v-list-item-title class="text-body-1 font-weight-medium resource-filename">
+              {{ file.filename }}
+            </v-list-item-title>
+
+            <v-list-item-subtitle
+              v-if="fileSubtitle(file)"
+              class="text-body-2 text-medium-emphasis"
+            >
+              {{ fileSubtitle(file) }}
+            </v-list-item-subtitle>
+
+            <template #append>
+              <div class="d-flex align-center ga-1 flex-wrap justify-end resource-lang-downloads">
+                <v-tooltip
+                  :disabled="!file.is_ai_translated"
+                  :text="$t('resource.aiTranslated')"
+                >
+                  <template #activator="{ props: tip }">
+                    <v-btn
+                      v-bind="tip"
+                      color="primary"
+                      variant="tonal"
+                      size="small"
+                      :href="file.url"
+                      :download="file.filename"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      <v-icon start size="16">$download</v-icon>
+                      {{ $t("resource.download") }}
+                    </v-btn>
+                  </template>
+                </v-tooltip>
+                <template v-if="canManage">
+                  <v-tooltip :text="$t('resource.editFile')">
+                    <template #activator="{ props: tip }">
+                      <v-btn
+                        v-bind="tip"
+                        icon
+                        variant="text"
+                        size="small"
+                        color="primary"
+                        class="resource-icon-btn"
+                        :aria-label="$t('resource.editFile')"
+                        @click.stop="openEditFile(file)"
+                      >
+                        <v-icon icon="$edit" size="16" />
+                      </v-btn>
+                    </template>
+                  </v-tooltip>
+                  <v-tooltip :text="$t('resource.deleteFile')">
+                    <template #activator="{ props: tip }">
+                      <v-btn
+                        v-bind="tip"
+                        icon
+                        variant="text"
+                        size="small"
+                        color="error"
+                        class="resource-icon-btn"
+                        :aria-label="$t('resource.deleteFile')"
+                        @click.stop="deleteFile(file)"
+                      >
+                        <v-icon icon="$deleteOutline" size="16" />
+                      </v-btn>
+                    </template>
+                  </v-tooltip>
+                </template>
+              </div>
+            </template>
+          </v-list-item>
+        </template>
+      </v-list>
+    </v-card>
+
+    <!-- Block 3: Child Resources -->
+    <v-card
+      v-if="hasChildren"
       variant="outlined"
       elevation="0"
       class="bg-surface"
     >
+      <v-card-title class="d-flex align-center ga-3 resource-section-title">
+        <v-icon icon="$folder" size="22" color="primary" />
+        <span>
+          {{ $t("resource.childResources") }}
+          <span class="resource-section-count text-medium-emphasis">· {{ children.length }}</span>
+        </span>
+      </v-card-title>
+      <v-divider />
+
       <v-list lines="two" class="py-0 resource-list">
         <template v-for="(node, index) in children" :key="`folder-${node.id}`">
           <v-divider v-if="index > 0" />
           <v-list-item class="py-3" @click="openFolder(node)">
             <template #prepend>
-              <v-icon icon="$folder" color="primary" size="22" class="me-2" />
+              <v-icon icon="$folder" color="primary" size="22" />
             </template>
 
-            <v-list-item-title class="text-body-1 font-weight-medium">
+            <v-list-item-title class="text-body-1 font-weight-medium resource-filename">
               {{ node.name }}
             </v-list-item-title>
 
@@ -483,12 +783,15 @@ watch(
                   <template #activator="{ props: menuProps }">
                     <v-btn
                       v-bind="menuProps"
-                      icon="$dotsVertical"
+                      icon
                       variant="text"
                       size="small"
+                      class="resource-icon-btn"
                       :aria-label="$t('resource.editResource')"
                       @click.stop
-                    />
+                    >
+                      <v-icon icon="$dotsVertical" size="16" />
+                    </v-btn>
                   </template>
                   <v-list density="compact" class="resource-action-menu">
                     <v-list-item
@@ -509,78 +812,9 @@ watch(
             </template>
           </v-list-item>
         </template>
-
-        <template v-for="(file, index) in files" :key="`file-${file.id}`">
-          <v-divider v-if="index > 0 || hasChildren" />
-          <v-list-item class="py-3 resource-file-item">
-            <template #prepend>
-              <v-icon icon="$fileDocument" color="primary" size="22" class="me-2" />
-            </template>
-
-            <v-list-item-title class="text-body-1 font-weight-medium resource-filename">
-              {{ file.filename }}
-            </v-list-item-title>
-
-            <v-list-item-subtitle v-if="file.part_no" class="text-body-2 text-medium-emphasis">
-              {{ $t("resource.partNo", { part: file.part_no }) }}
-            </v-list-item-subtitle>
-
-            <template #append>
-              <div class="d-flex align-center ga-1 flex-wrap justify-end resource-lang-downloads">
-                <v-tooltip
-                  :disabled="!file.is_ai_translated"
-                  :text="$t('resource.aiTranslated')"
-                >
-                  <template #activator="{ props: tip }">
-                    <v-btn
-                      v-bind="tip"
-                      color="primary"
-                      variant="tonal"
-                      size="small"
-                      :href="file.url"
-                      :download="file.filename"
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      <v-icon start size="18">$download</v-icon>
-                      {{ languageLabel(file.lang) }}
-                    </v-btn>
-                  </template>
-                </v-tooltip>
-                <template v-if="canManage">
-                  <v-tooltip :text="$t('resource.editFile')">
-                    <template #activator="{ props: tip }">
-                      <v-btn
-                        v-bind="tip"
-                        icon="$edit"
-                        variant="text"
-                        size="x-small"
-                        color="primary"
-                        :aria-label="$t('resource.editFile')"
-                        @click.stop="openEditFile(file)"
-                      />
-                    </template>
-                  </v-tooltip>
-                  <v-tooltip :text="$t('resource.deleteFile')">
-                    <template #activator="{ props: tip }">
-                      <v-btn
-                        v-bind="tip"
-                        icon="$deleteOutline"
-                        variant="text"
-                        size="x-small"
-                        color="error"
-                        :aria-label="$t('resource.deleteFile')"
-                        @click.stop="deleteFile(file)"
-                      />
-                    </template>
-                  </v-tooltip>
-                </template>
-              </div>
-            </template>
-          </v-list-item>
-        </template>
       </v-list>
     </v-card>
+
 
     <template v-if="canManage">
       <ResourceFormDialog
@@ -599,11 +833,42 @@ watch(
         :file="editingFile"
         @saved="load"
       />
+      <ResourceWeblinkDialog
+        v-model="weblinkDialogOpen"
+        :resource-id="currentNumericId"
+        :weblink="editingWeblink"
+        @saved="load"
+      />
     </template>
   </div>
 </template>
 
 <style scoped lang="scss">
+/* Breadcrumb gọn, nhẹ hơn mặc định (13px, chữ mảnh, caret nhỏ) */
+.resource-breadcrumbs {
+  min-height: 24px;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+
+  :deep(.v-breadcrumbs-item) {
+    padding: 0 2px;
+    font-size: inherit;
+    letter-spacing: 0;
+  }
+
+  :deep(.v-breadcrumbs-item--disabled) {
+    opacity: 1;
+    color: rgba(var(--v-theme-on-surface), 0.55);
+  }
+
+  :deep(.v-breadcrumbs-divider) {
+    padding: 0 2px;
+    color: rgba(var(--v-theme-on-surface), 0.35);
+  }
+}
+
 /* Crumb hiện tại của breadcrumb: nút mở menu Edit/Delete (kiểu Google Drive) */
 .resource-breadcrumb-menu-btn {
   display: inline-flex;
@@ -616,8 +881,13 @@ watch(
   background: transparent;
   color: rgb(var(--v-theme-primary));
   font: inherit;
+  font-weight: 500;
   line-height: inherit;
   cursor: pointer;
+
+  :deep(.v-icon) {
+    opacity: 0.7;
+  }
 
   &:hover,
   &:focus-visible {
@@ -626,19 +896,31 @@ watch(
   }
 }
 
-/* Menu hành động admin: thu gọn spacer mặc định 32px sau icon */
+/* Nút icon hành động trong list: vuông 28px cho cân với nút chữ */
+.resource-icon-btn.v-btn--icon {
+  width: 28px;
+  height: 28px;
+}
+
+/* Menu hành động admin: item gọn (13px, icon 16px), spacer nhỏ sau icon */
 .resource-action-menu {
   :deep(.v-list-item) {
-    min-height: 36px;
+    min-height: 32px;
   }
 
-  :deep(.v-list-item__prepend > .v-icon ~ .v-list-item__spacer) {
-    width: 10px;
+  :deep(.v-list-item-title) {
+    font-size: 0.8125rem;
+    line-height: 1.3;
   }
 
   :deep(.v-list-item__prepend > .v-icon) {
     color: rgb(var(--v-theme-primary));
     opacity: 1;
+    font-size: 16px !important;
+  }
+
+  :deep(.v-list-item__prepend > .v-icon ~ .v-list-item__spacer) {
+    width: 8px;
   }
 
   :deep(.v-list-item.text-error .v-list-item__prepend > .v-icon) {
@@ -649,6 +931,34 @@ watch(
 .resource-title {
   line-height: 1.3;
   word-break: break-word;
+}
+
+.resource-section-title {
+  min-height: 48px;
+  padding: 12px 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Số lượng item trong tiêu đề card: "Videos & Links · 1"
+   Dùng middle dot U+00B7 (interpunct) làm dấu ngăn cách, không dùng bullet U+2022 */
+.resource-section-count {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Khoảng cách icon ↔ text giống nhau ở mọi dòng: Vuetify chừa 32px khi prepend
+   là .v-icon nhưng 0px với ảnh/logo → ép về cùng 12px cho tất cả. */
+.resource-list :deep(.v-list-item__prepend > .v-list-item__spacer) {
+  width: 12px !important;
+}
+
+.resource-weblink-icon img {
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 
 .resource-description-wrap {

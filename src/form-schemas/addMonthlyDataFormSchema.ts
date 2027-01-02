@@ -18,13 +18,11 @@ export const createFormSchema = () => ({
     {
       name: "church_metrics.number_of_cell_groups",
       label: "Number of Cell Groups",
-      rules: ["required"],
       type: "NumberInput",
     },
     {
       name: "church_metrics.cell_group_weekly_attendance",
       label: "Total Attendance in All",
-      rules: ["required"],
       type: "NumberInput",
     },
     {
@@ -34,13 +32,11 @@ export const createFormSchema = () => ({
     {
       name: "church_metrics.number_of_prayer_meetings",
       label: "Number of Prayer Meetings",
-      rules: ["required"],
       type: "NumberInput",
     },
     {
       name: "church_metrics.prayer_meeting_weekly_attendance",
       label: "Number of Prayer Meetings",
-      rules: ["required"],
       type: "NumberInput",
     },
     {
@@ -50,19 +46,16 @@ export const createFormSchema = () => ({
     {
       name: "church_metrics.weekly_decisions_made",
       label: "Number of New Decision",
-      rules: ["required"],
       type: "NumberInput",
     },
     {
       name: "church_metrics.being_actively_discipled",
       label: "Number being Actively Discipled",
-      rules: ["required"],
       type: "NumberInput",
     },
     {
       name: "church_metrics.weekly_water_baptism",
       label: "Number of Water Baptised",
-      rules: ["required"],
       type: "NumberInput",
     },
     {
@@ -72,19 +65,16 @@ export const createFormSchema = () => ({
     {
       name: "church_metrics.number_of_liw_classes",
       label: "Number of GT/LIW Classes",
-      rules: ["required"],
       type: "NumberInput",
     },
     {
       name: "church_metrics.liw_total_students",
       label: "Total Attendance in all GT/LIW Classes",
-      rules: ["required"],
       type: "NumberInput",
     },
     {
       name: "church_metrics.number_of_leaders_in_training_for_cpm",
       label: "No of Leaders in training for Pastoral or Church Planting duties",
-      rules: ["required"],
       type: "NumberInput",
     },
     {
@@ -97,7 +87,6 @@ export const createFormSchema = () => ({
         t("localGivingCurrency", {
           currency: meta.localCurrencyCode,
         }),
-      rules: ["required"],
       type: "NumberFormattedInput",
     },
     {
@@ -123,7 +112,6 @@ export const createFormSchema = () => ({
         t("mfpGivingCurrency", {
           currency: meta.localCurrencyCode,
         }),
-      rules: ["required"],
       type: "NumberFormattedInput",
     },
     {

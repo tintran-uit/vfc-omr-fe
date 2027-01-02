@@ -1214,6 +1214,18 @@
     "moveUp": "上へ",
     "moveDown": "下へ",
     "showMore": "もっと見る",
-    "showLess": "折りたたむ"
+    "showLess": "折りたたむ",
+    "videosLinks": "動画とリンク",
+    "files": "ファイル",
+    "childResources": "子リソース",
+    "addWeblink": "新しいウェブリンクを追加",
+    "editWeblink": "ウェブリンクを編集",
+    "deleteWeblink": "ウェブリンクを削除",
+    "openLink": "開く",
+    "labelLink": "リンク",
+    "weblinkPlaceholder": "https://...",
+    "weblinkInvalid": "有効なURL（http:// または https://）を入力してください。",
+    "weblinkCreateSuccess": "ウェブリンクを追加しました。",
+    "weblinkUpdateSuccess": "ウェブリンクを更新しました。"
   }
 }
