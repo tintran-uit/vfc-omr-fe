@@ -1214,6 +1214,18 @@
     "moveUp": "Subir",
     "moveDown": "Bajar",
     "showMore": "Ver más",
-    "showLess": "Ver menos"
+    "showLess": "Ver menos",
+    "videosLinks": "Vídeos y enlaces",
+    "files": "Archivos",
+    "childResources": "Recursos hijos",
+    "addWeblink": "Añadir nuevo enlace web",
+    "editWeblink": "Editar enlace web",
+    "deleteWeblink": "Eliminar enlace web",
+    "openLink": "Abrir",
+    "labelLink": "Enlace",
+    "weblinkPlaceholder": "https://...",
+    "weblinkInvalid": "Introduce una URL válida (http:// o https://).",
+    "weblinkCreateSuccess": "Enlace web añadido correctamente.",
+    "weblinkUpdateSuccess": "Enlace web actualizado correctamente."
   }
 }

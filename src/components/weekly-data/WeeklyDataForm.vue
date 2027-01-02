@@ -31,16 +31,66 @@ const props = withDefaults(
 );
 const emit = defineEmits(["back", "next"]);
 
-const handleSubmit = async (formData) => {
+type AttendancePayload = {
+  adult_attendance?: unknown;
+  youth_attendance?: unknown;
+  child_attendance?: unknown;
+  number_of_service_for_children?: unknown;
+};
+
+type WorshipSessionPayload = {
+  id?: number | string;
+  attendance?: AttendancePayload;
+  [key: string]: unknown;
+};
+
+type WeeklyFormPayload = {
+  worship_sessions?: WorshipSessionPayload[];
+  church_metrics?: Record<string, unknown>;
+  [key: string]: unknown;
+};
+
+/**
+ * Các field số không bắt buộc (trừ Adults): để trống → gửi 0 thay vì "" / null
+ * để API luôn nhận giá trị số hợp lệ.
+ */
+const toNumberOrZero = (value: unknown): number => {
+  if (value === null || value === undefined) return 0;
+
+  const raw = String(value).trim();
+  if (raw === "") return 0;
+
+  const num = Number(raw);
+  return Number.isFinite(num) ? num : 0;
+};
+
+const buildPayload = (formData: WeeklyFormPayload) => ({
+  ...formData,
+  church_id: props.churchId,
+  year: props.year,
+  week_number: props.weekNumber,
+  worship_sessions: (formData.worship_sessions ?? []).map((session) => ({
+    ...session,
+    attendance: {
+      adult_attendance: toNumberOrZero(session?.attendance?.adult_attendance),
+      youth_attendance: toNumberOrZero(session?.attendance?.youth_attendance),
+      child_attendance: toNumberOrZero(session?.attendance?.child_attendance),
+      number_of_service_for_children: toNumberOrZero(
+        session?.attendance?.number_of_service_for_children,
+      ),
+    },
+  })),
+  church_metrics: Object.fromEntries(
+    Object.entries(formData.church_metrics ?? {}).map(([key, value]) => [
+      key,
+      toNumberOrZero(value),
+    ]),
+  ),
+});
+
+const handleSubmit = async (formData: WeeklyFormPayload) => {
   try {
-    await monthlyDataService.update([
-      {
-        ...formData,
-        church_id: props.churchId,
-        year: props.year,
-        week_number: props.weekNumber,
-      },
-    ]);
+    await monthlyDataService.update([buildPayload(formData)]);
 
     emit("next");
   } catch (e) {

@@ -32,9 +32,27 @@ export type ResourceNode = {
   sort_order?: number;
 };
 
+export type ResourceWeblink = {
+  id: number;
+  resource_id: number;
+  title?: string | null;
+  icon?: string | null;
+  link: string;
+  lang?: string;
+  sort_order?: number;
+  created?: string;
+  modified?: string;
+};
+
 export type ResourceDetail = ResourceNode & {
   files?: ResourceFile[];
+  weblinks?: ResourceWeblink[];
   children?: ResourceNode[];
+};
+
+export type ResourceWeblinkPayload = {
+  resource_id: number | string;
+  link: string;
 };
 
 export type ResourceFormat = {
@@ -65,6 +83,7 @@ export type UploadResourceFilePayload = {
 
 export type UpdateResourceFilePayload = {
   filename: string;
+  format_id: number;
   part_no: number;
   lang: string;
   is_ai_translated: boolean;
@@ -185,6 +204,23 @@ export const resourceService = {
   async reorderFiles(resourceId: number | string, orders: ResourceFileOrder[]) {
     return await apiClient.put(`/resources/${resourceId}/files/reorder`, {
       file_orders: orders,
+    });
+  },
+
+  /** `POST /resources/weblinks` — thêm 1 web link (nhiều link → gọi nhiều lần). */
+  async createWeblink(payload: ResourceWeblinkPayload) {
+    return await apiClient.post("/resources/weblinks", payload);
+  },
+
+  /** `PATCH /resources/weblinks/:id` — sửa link của web link. */
+  async updateWeblink(id: number | string, payload: ResourceWeblinkPayload) {
+    return await apiClient.patch(`/resources/weblinks/${id}`, payload);
+  },
+
+  /** `DELETE /resources/weblinks/:id` — body gửi kèm `{ resource_id, link }`. */
+  async deleteWeblink(id: number | string, payload: ResourceWeblinkPayload) {
+    return await apiClient.instance.delete(`/resources/weblinks/${id}`, {
+      data: payload,
     });
   },
 

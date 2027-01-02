@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, computed, onMounted } from "vue";
 import { getWeeksOfMonth, formatDate } from "@/helpers/dateTimeHelper";
-import { createFormSchema } from "@/form-schemas/addMonthlyDataFormSchema";
-import DynamicFormDefault from "@/components/forms/DynamicFormDefault.vue";
 import { useRoute, useRouter } from "vue-router";
 import { monthlyDataService } from "@/services/monthlyDataService";
 import { worshipServiceService } from "@/services/worshipServiceService";
@@ -10,10 +8,10 @@ import { churchService } from "@/services/churchService";
 import WeeklyDataForm from "@/components/weekly-data/WeeklyDataForm.vue";
 import CardHeader from "@/components/shared/CardHeader.vue";
 
+defineOptions({ name: "MonthlyDataAdd" });
+
 const route = useRoute();
 const router = useRouter();
-const formSchema = createFormSchema();
-const defaultData = ref({});
 const options = ref({
   services: [],
 });
@@ -43,7 +41,25 @@ const mapWeekReportStatuses = computed(() => {
   return map;
 });
 
-const currentYear = new Date().getFullYear();
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+
+/**
+ * Tuần hiện tại tính từ Thứ 2 → Chủ Nhật (ISO week). Một tuần thuộc về tháng
+ * mà Chủ Nhật của nó nằm trong tháng đó (cùng quy tắc với getWeeksOfMonth).
+ * → Tuần vừa bắt đầu (từ Thứ 2) là bật năm + tháng của tuần đó lên,
+ *   các tháng/năm sau đó thì phải disable.
+ */
+const activeWeekEnd = (() => {
+  const end = new Date(today);
+  const day = today.getDay() || 7; // CN = 7
+  end.setDate(today.getDate() - (day - 1) + 6);
+  return end;
+})();
+const activeYear = activeWeekEnd.getFullYear();
+const activeMonth = activeWeekEnd.getMonth() + 1;
+
+const currentYear = activeYear;
 const listYear = [];
 for (let i = currentYear; i >= 1990; i--) {
   listYear.push(i);
@@ -64,33 +80,30 @@ const baseMonth = [
   { value: 12, name: "December" },
 ];
 
-const currentMonth = new Date().getMonth() + 1;
+const currentMonth = activeMonth;
 const listMonth = computed(() => {
+  const selectedYear = Number(modelYear.value);
+
   return baseMonth.map((m) => ({
     ...m,
     props: {
-      disabled: modelYear.value === currentYear && m.value > currentMonth,
+      disabled:
+        selectedYear > currentYear ||
+        (selectedYear === currentYear && m.value > currentMonth),
     },
   }));
 });
 
-const today = new Date();
 const listWeeks = computed(() => {
-  if (!modelMonth.value || !modelYear.value) {
+  const year = Number(modelYear.value);
+  const month = Number(modelMonth.value);
+
+  if (!year || !month) {
     return [];
   }
 
-  return getWeeksOfMonth(modelYear.value, modelMonth.value)
-    .filter((week) => {
-      const endDate = new Date(week.endDate);
-
-      // nếu là hiện tại → chỉ lấy tuần đã qua
-      if (modelYear.value === today.getFullYear() && modelMonth.value === today.getMonth() + 1) {
-        return endDate <= today;
-      }
-
-      return true;
-    })
+  // getWeeksOfMonth chỉ trả về các tuần đã bắt đầu (tính từ Thứ 2 của tuần)
+  return getWeeksOfMonth(year, month)
     .map((week) => {
       const startDateStr = formatDate(week.startDate, "DD MMM ’YY");
       const endDateStr = formatDate(week.endDate, "DD MMM ’YY");
@@ -178,16 +191,6 @@ const onSaveSuccessNext = async () => {
   onNext();
 };
 
-const handleSubmit = async (formData) => {
-  try {
-    await worshipServiceService.getListByChurch();
-
-    // router.push({ name: 'ChurchList' });
-  } catch (e) {
-    console.log("error", e);
-  }
-};
-
 const fetchChurch = async () => {
   if (!id.value) return;
   try {
@@ -231,10 +234,14 @@ watch(id, (newId, oldId) => {
 });
 
 watch(modelYear, () => {
-  if (modelMonth.value && modelYear.value === currentYear) {
-    if (modelMonth.value > currentMonth) {
-      modelMonth.value = null;
-    }
+  const year = Number(modelYear.value);
+  const month = Number(modelMonth.value);
+
+  if (!month) return;
+
+  // Chọn năm tương lai (hoặc tháng đã bị disable) → bỏ tháng đang chọn
+  if (year > currentYear || (year === currentYear && month > currentMonth)) {
+    modelMonth.value = null;
   }
 });
 

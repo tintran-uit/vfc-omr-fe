@@ -1214,6 +1214,18 @@
     "moveUp": "Naik",
     "moveDown": "Turun",
     "showMore": "Tunjuk lagi",
-    "showLess": "Tutup"
+    "showLess": "Tutup",
+    "videosLinks": "Video & Pautan",
+    "files": "Fail",
+    "childResources": "Sumber Anak",
+    "addWeblink": "Tambah Pautan Web Baharu",
+    "editWeblink": "Edit Pautan Web",
+    "deleteWeblink": "Padam Pautan Web",
+    "openLink": "Buka",
+    "labelLink": "Pautan",
+    "weblinkPlaceholder": "https://...",
+    "weblinkInvalid": "Sila masukkan URL yang sah (http:// atau https://).",
+    "weblinkCreateSuccess": "Pautan web berjaya ditambah.",
+    "weblinkUpdateSuccess": "Pautan web berjaya dikemas kini."
   }
 }

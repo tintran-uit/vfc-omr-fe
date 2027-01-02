@@ -65,6 +65,12 @@ import {
   mdiMerge,
   mdiArrowRight,
   mdiArrowLeftThin,
+  mdiOpenInNew,
+  mdiLinkVariant,
+  mdiFilePdfBox,
+  mdiFileWordBox,
+  mdiFilePowerpointBox,
+  mdiFileExcelBox,
 } from "@mdi/js";
 import { mdi } from "vuetify/iconsets/mdi-svg";
 
@@ -144,4 +150,10 @@ export const icons = {
   merge: mdiMerge,
   arrowRight: mdiArrowRight,
   arrowLeftThin: mdiArrowLeftThin,
+  openInNew: mdiOpenInNew,
+  linkVariant: mdiLinkVariant,
+  filePdf: mdiFilePdfBox,
+  fileWord: mdiFileWordBox,
+  filePowerpoint: mdiFilePowerpointBox,
+  fileExcel: mdiFileExcelBox,
 };
